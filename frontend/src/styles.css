@@ -1,0 +1,172 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #17243b;
+  background: #f3f6fb;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+.page {
+  width: min(1050px, calc(100% - 40px));
+  margin: auto;
+  padding: 34px 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #153d70;
+  color: white;
+  font-weight: 800;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #60728c;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.welcome {
+  margin-top: 35px;
+  padding: 35px;
+  border-radius: 20px;
+  color: white;
+  background: linear-gradient(120deg, #153d70, #217c91);
+}
+
+.tag {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.welcome h2 {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.ticket-card {
+  padding: 25px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ticket-card:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: #153d70;
+}
+
+.ticket-card:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ticket-card span {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.ticket-card h3 {
+  margin-bottom: 5px;
+}
+
+.ticket-card p {
+  color: #68788e;
+}
+
+.priority span { color: #174a91; }
+.exams span { color: #176b4b; }
+.general span { color: #99550b; }
+
+.result {
+  margin-top: 25px;
+  padding: 25px;
+  background: #e5f5ef;
+  border-radius: 16px;
+  text-align: center;
+  color: #176b4b;
+}
+
+.result h2 {
+  font-size: 32px;
+}
+
+.history {
+  margin-top: 30px;
+  padding: 24px;
+  background: white;
+  border-radius: 16px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e5eaf0;
+}
+
+.history-item span {
+  color: #176b4b;
+  font-size: 12px;
+}
+
+.message {
+  text-align: center;
+}
+
+.error {
+  color: #b42318;
+  text-align: center;
+}
+
+footer {
+  margin-top: 30px;
+  text-align: center;
+  color: #8290a3;
+}
+
+@media (max-width: 650px) {
+  .ticket-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h2 {
+    font-size: 29px;
+  }
+}
