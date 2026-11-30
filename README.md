@@ -86,7 +86,8 @@ nassauTickets/
 │   ├── mockups/
 │   ├── models/
 │   │   └── uml/
-│   └── requirements/
+│   │   ├── requirements/
+│   └── tests/
 ├── frontend/
 │   ├── src/
 │   ├── index.html
@@ -394,6 +395,7 @@ As demais interfaces estão disponíveis na documentação dos mockups.
 - [Diagrama de casos de uso](docs/models/uml/casos-de-uso.md).
 - [Diagrama de estados](docs/models/uml/diagrama-de-estados.md).
 - [Diagrama de sequência](docs/models/uml/diagrama-de-sequencia.md).
+- [Relatório de testes](docs/tests/relatorio-de-testes.md).
 
 ## Testes realizados
 
