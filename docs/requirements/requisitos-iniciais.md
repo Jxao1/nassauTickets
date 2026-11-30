@@ -25,15 +25,15 @@ Desenvolver um sistema de controle de atendimento para um laboratório de análi
 | RF08 | Registrar o não comparecimento do cliente. |
 | RF09 | Exibir as cinco últimas senhas chamadas no painel. |
 | RF10 | Informar o guichê responsável pelo atendimento. |
-| RF11 | Reproduzir áudio durante as chamadas. |
+| RF11 | Reproduzir áudio durante as chamadas, informando a prioridade, o número sequencial da senha e o guichê responsável pelo atendimento. |
 | RF12 | Informar Última chamada no áudio da segunda chamada. |
 | RF13 | Autenticar atendentes e gestores. |
 | RF14 | Permitir ao gestor cadastrar e gerenciar atendentes. |
 | RF15 | Gerar relatórios diários e mensais. |
 | RF16 | Apresentar os quantitativos de senhas emitidas e atendidas, gerais e por tipo. |
-| RF17 | Apresentar relatórios detalhados das senhas. |
-| RF18 | Calcular o tempo médio dos atendimentos por tipo de senha. |
-| RF19 | Disponibilizar relatório de auditoria dos atendimentos. |
+| RF17 | Apresentar relatórios detalhados das senhas, contendo número, tipo, data e hora da emissão, início e término do atendimento, guichê responsável e status da senha. |
+| RF18 | Calcular e apresentar o tempo médio geral e por tipo de senha nos relatórios diário e mensal, considerando apenas atendimentos concluídos com horários válidos de início e término. |
+| RF19 | Disponibilizar relatório de auditoria contendo o atendente responsável, o guichê, a senha, os horários da primeira e da segunda chamada (quando houver), do início e da finalização do atendimento, além dos registros de operações administrativas. |
 | RF20 | Controlar a disponibilidade dos guichês. |
 | RF21 | Controlar os horários de funcionamento. |
 | RF22 | Descartar as senhas restantes após o encerramento do expediente. |
@@ -102,7 +102,9 @@ Conforme a especificação da atividade:
 | SG | Média de 5 minutos, com variação de 3 minutos para mais ou para menos. |
 | SE | 1 minuto em 95% dos atendimentos e 5 minutos nos demais. |
 
-O documento também apresenta uma estimativa histórica de 5% de senhas não atendidas.
+Conforme a especificação do projeto, aproximadamente 5% das senhas emitidas deverão ser consideradas não atendidas, tendo como referência os dados históricos de abandono.
+
+As senhas abandonadas devem ser descartadas sem a realização do atendimento, respeitando as regras de chamada e não comparecimento.
 
 Esses valores representam referências operacionais. O sistema deve registrar os tempos reais dos atendimentos e calcular seus indicadores a partir dos dados registrados.
 
