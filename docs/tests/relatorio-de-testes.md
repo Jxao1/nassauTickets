@@ -216,9 +216,41 @@ realizados após a conclusão das alterações finais.
 | TS02 | Restrição da área administrativa | Aprovado |
 | TS03 | Bloqueio de usuário desativado | Aprovado |
 | TS04 | Verificação do arquivo .env no .gitignore | Aprovado |
-| TS05 | Auditoria de vulnerabilidades das dependências | Pendente |
-| TS06 | Revisão de credenciais no histórico Git | Pendente |
+| TS05 | Auditoria de vulnerabilidades das dependências | Aprovado |
+| TS06 | Revisão parcial de credenciais no histórico Git | Aprovado |
 | TS07 | Avaliação completa de segurança | Pendente |
+
+| TS08 | Validação de credenciais de login inválidas | Aprovado |
+| TS09 | Acesso sem token ou com token inválido | Aprovado |
+| TS10 | Restrição administrativa para atendente | Aprovado |
+| TS11 | Conexão com usuário exclusivo da aplicação | Aprovado |
+| TS12 | Operações com permissões SELECT, INSERT e UPDATE | Aprovado |
+| TS13 | Rota inexistente (HTTP 404) | Aprovado |
+| TS14 | Login sem credenciais (HTTP 400) | Aprovado |
+| TS15 | JSON inválido (HTTP 400) | Aprovado |
+
+### 10.1. Revisão técnica
+
+Em 30/11/2026, a execução de npm audit no backend e no frontend
+não apontou vulnerabilidades conhecidas. O resultado corresponde
+às dependências e à base de avisos consultadas naquela data.
+
+Foram revisados a autenticação JWT, o controle de perfis, a validação
+das entradas, as consultas parametrizadas, as transações e o
+tratamento de erros. O usuário de execução do MySQL passou a utilizar
+permissões SELECT, INSERT e UPDATE, sem necessidade de privilégios
+administrativos para as operações testadas.
+
+Após as alterações de validação e tratamento de erros, foram aprovados
+cinco testes de API e nove testes de integração administrativa:
+inicialização, rota inexistente, acesso sem autenticação, login sem
+credenciais, JSON inválido, login do gestor, listagem, cadastro,
+edição, desativação e reativação de funcionário, relatórios diário e
+mensal e auditoria.
+
+A revisão manual do Git confirmou a exclusão do backend/.env e não
+identificou credenciais reais nas ocorrências examinadas. A busca foi
+parcial e não substitui uma auditoria completa de segredos.
 
 A aprovação dos cenários testados não representa
 certificação de segurança para utilização em produção.
@@ -257,27 +289,110 @@ Os resultados foram conferidos por meio de:
 As capturas representativas das interfaces estão
 disponíveis no diretório docs/mockups.
 
-## 13. Validações pendentes
+## 13. Testes de desempenho e disponibilidade
 
-- Auditoria das dependências.
-- Revisão técnica e de segurança.
-- Verificação do histórico Git.
-- Testes de carga e desempenho.
-- Testes de falhas de comunicação.
-- Testes completos de acessibilidade.
-- Validação em dispositivos físicos.
-- Revisão da interpretação dos 5% de abandono.
-- Instalação limpa da versão final.
+| ID | Cenário testado | Resultado | Situação |
+|---|---|---|---|
+| TD01 | Dez consultas consecutivas a /api/health | Sem erros observados | Aprovado |
+| TD02 | Dez consultas consecutivas a /api/painel | Sem erros observados | Aprovado |
+| TD03 | Vinte consultas simultâneas a /api/painel | 20 sucessos e 0 falhas | Aprovado |
+| TD04 | Interrupção e reinício do backend | Painel recuperado automaticamente | Aprovado |
+| TD05 | Interrupção e reinício do MySQL | Painel recuperado sem reiniciar o backend | Aprovado |
+
+### 13.1. Tempos de resposta
+
+Medições locais realizadas com Measure-Command no PowerShell,
+incluindo o processamento da requisição pelo cliente HTTP.
+
+| Indicador | /api/health | /api/painel |
+|---|---:|---:|
+| Consultas | 10 | 10 |
+| Média aproximada | 5,39 ms | 6,14 ms |
+| Menor tempo | 2,44 ms | 3,61 ms |
+| Maior tempo | 25,26 ms | 24,73 ms |
+
+A rota de saúde não consulta o banco de dados. A rota do painel
+consulta o MySQL. O teste de concorrência utilizou vinte requisições
+iniciadas conjuntamente por um script Node.js.
+
+Esses resultados são exploratórios e não estabelecem capacidade
+máxima, metas de produção ou desempenho sob carga prolongada.
+
+### 13.2. Recuperação de falhas
+
+Durante a interrupção controlada do backend, o painel permaneceu
+aberto, apresentou mensagem de erro e voltou a funcionar após o
+reinício, sem atualização manual da página.
+
+Durante a interrupção controlada do serviço MySQL80, o painel
+apresentou mensagem de erro e o backend permaneceu em execução.
+Após o restabelecimento do MySQL, o painel recuperou-se automaticamente.
+
+Não foram avaliadas transações interrompidas durante gravações,
+perda de dados ou recuperação de desastre.
+
+## 14. Testes de acessibilidade e privacidade
+
+| ID | Cenário testado | Situação |
+|---|---|---|
+| TA01 | Navegação por Tab no totem | Aprovado |
+| TA02 | Navegação por Shift + Tab no totem | Aprovado |
+| TA03 | Destaque visual do foco | Aprovado |
+| TA04 | Acionamento dos botões pelo teclado | Aprovado |
+| TA05 | Legibilidade com zoom de 200% | Aprovado |
+| TA06 | Acesso aos botões com zoom de 200% | Aprovado |
+| TL01 | Ausência de nomes de pacientes no painel | Aprovado |
+| TL02 | Ausência de CPF e documentos no painel | Aprovado |
+| TL03 | Ausência de resultados de exames no painel | Aprovado |
+| TL04 | Ausência de nomes de funcionários no painel | Aprovado |
+| TL05 | Ausência de credenciais no painel | Aprovado |
+| TL06 | Exibição somente de informações operacionais das chamadas | Aprovado |
+
+### 14.1. Medidas de proteção de dados
+
+O fluxo de emissão não exige identificação do paciente. As senhas
+de acesso dos funcionários são armazenadas como hashes bcrypt.
+O acesso administrativo é restrito por autenticação e perfil, e
+as operações relevantes possuem registros de auditoria.
+
+Os dados cadastrais dos funcionários também exigem proteção.
+Uma implantação real requer definição de finalidade, base legal,
+retenção, controle de acesso e procedimentos de atendimento aos
+direitos dos titulares, conforme aplicável.
+
+Os testes de acessibilidade foram básicos e não incluem avaliação
+completa por leitores de tela ou verificação integral de contraste.
+A revisão não constitui certificação de acessibilidade ou de
+conformidade com a LGPD.
+
+## 15. Validações pendentes
+
+### 15.1. Antes da entrega acadêmica
+
+- Instalação limpa da versão final em banco separado.
 - Geração e validação do build final.
+- Repetição dos testes de emissão, chamada e atendimento após as últimas alterações do backend.
+- Revisão da privacidade dos metadados do Git antes da publicação.
+- Confirmação da interpretação dos 5% de abandono com o responsável pela atividade acadêmica.
 
-## 14. Conclusão
+### 15.2. Limitações e avaliações adicionais
 
-Os testes realizados demonstraram o funcionamento das
-principais funcionalidades e regras de negócio do
-nassauTickets nos cenários avaliados.
+- Auditoria completa de segurança e de segredos.
+- Testes de carga prolongada e concorrência em maior escala.
+- Recuperação de transações interrompidas e testes de backup.
+- Avaliação completa de acessibilidade e testes em dispositivos físicos.
+- Avaliação de conformidade com a LGPD para implantação real.
 
-O sistema permanece em fase de revisão técnica e
-validação final.
+## 16. Conclusão
 
-Os resultados deste relatório deverão ser atualizados
-conforme a realização dos testes restantes.
+Os testes realizados demonstraram o funcionamento das principais
+funcionalidades e regras de negócio do nassauTickets nos cenários
+avaliados. A revisão técnica acadêmica incluiu segurança, desempenho,
+disponibilidade, acessibilidade e privacidade.
+
+As aprovações referem-se aos cenários executados durante o
+desenvolvimento, em ambiente local e com dados simulados. Não
+representam cobertura automatizada nem certificação para produção.
+
+O projeto segue para a validação final e instalação limpa. Este
+relatório deverá ser atualizado após os testes restantes.
