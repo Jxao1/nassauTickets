@@ -475,13 +475,13 @@ app.patch('/api/usuarios/:id/ativo', autenticar, autorizarGestor, async (req, re
             ativo ? 'ATIVAR_FUNCIONARIO' : 'DESATIVAR_FUNCIONARIO',
             null,
             null,
-            {
+            JSON.stringify({
                 funcionario_id: id,
                 nome: funcionario.nome,
                 usuario: funcionario.usuario,
                 antes: Boolean(funcionario.ativo),
                 depois: ativo
-            }
+            })
         );
 
         await connection.commit();
