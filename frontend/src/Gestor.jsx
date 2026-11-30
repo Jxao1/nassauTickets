@@ -150,6 +150,16 @@ function Gestor({ usuario, token, onLogout, onAtendimento }) {
         setMensagem('');
         setSecao('editar');
     }
+    function formatarTempo(segundos) {
+        if (segundos == null) {
+            return 'Sem dados';
+        }
+
+        const minutos = Math.floor(segundos / 60);
+        const restante = Math.floor(segundos % 60);
+
+        return `${minutos}m ${restante}s`;
+    }
     function formatarAcao(acao) {
         const acoes = {
             CADASTRAR_FUNCIONARIO: 'Cadastro de funcionário',
@@ -777,6 +787,7 @@ function Gestor({ usuario, token, onLogout, onAtendimento }) {
                                                         <th>Categoria</th>
                                                         <th>Emitidas</th>
                                                         <th>Atendidas</th>
+                                                        <th>Tempo médio</th>
                                                     </tr>
                                                 </thead>
 
@@ -785,18 +796,27 @@ function Gestor({ usuario, token, onLogout, onAtendimento }) {
                                                         <td>Prioritárias (SP)</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SP.emitidas}</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SP.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioDiario.resumo.porTipo.SP.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
                                                         <td>Retirada de exames (SE)</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SE.emitidas}</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SE.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioDiario.resumo.porTipo.SE.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
                                                         <td>Gerais (SG)</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SG.emitidas}</td>
                                                         <td>{relatorioDiario.resumo.porTipo.SG.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioDiario.resumo.porTipo.SG.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -948,6 +968,7 @@ function Gestor({ usuario, token, onLogout, onAtendimento }) {
                                                         <th>Categoria</th>
                                                         <th>Emitidas</th>
                                                         <th>Atendidas</th>
+                                                        <th>Tempo médio</th>
                                                     </tr>
                                                 </thead>
 
@@ -956,18 +977,27 @@ function Gestor({ usuario, token, onLogout, onAtendimento }) {
                                                         <td>Prioritárias (SP)</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SP.emitidas}</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SP.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioMensal.resumo.porTipo.SP.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
                                                         <td>Retirada de exames (SE)</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SE.emitidas}</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SE.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioMensal.resumo.porTipo.SE.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
 
                                                     <tr>
                                                         <td>Gerais (SG)</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SG.emitidas}</td>
                                                         <td>{relatorioMensal.resumo.porTipo.SG.atendidas}</td>
+                                                        <td>
+                                                            {formatarTempo(relatorioMensal.resumo.porTipo.SG.tempoMedioAtendimento)}
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>

@@ -534,14 +534,17 @@ app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) 
                 t.finished_at,
                 g.nome AS guiche,
                 CASE
-                    WHEN t.status = 'ATENDIDA'
-                    THEN TIMESTAMPDIFF(
-                        SECOND,
-                        t.started_at,
-                        t.finished_at
-                    )
-                    ELSE NULL
-                END AS tempo_atendimento
+    WHEN t.status = 'ATENDIDA'
+        AND t.started_at IS NOT NULL
+        AND t.finished_at IS NOT NULL
+        AND t.finished_at >= t.started_at
+    THEN TIMESTAMPDIFF(
+        SECOND,
+        t.started_at,
+        t.finished_at
+    )
+    ELSE NULL
+END AS tempo_atendimento
              FROM tickets t
              LEFT JOIN guiches g ON g.id = t.guiche_id
              WHERE t.ticket_date = ?
@@ -563,26 +566,40 @@ app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) 
             0
         );
 
+        const porTipo = {};
+
+        for (const tipo of ['SP', 'SE', 'SG']) {
+            const temposTipo = temposValidos.filter(
+                senha => senha.type === tipo
+            );
+
+            const tempoMedioTipo = temposTipo.length > 0
+                ? Math.round(
+                    temposTipo.reduce(
+                        (total, senha) =>
+                            total + Number(senha.tempo_atendimento),
+                        0
+                    ) / temposTipo.length
+                )
+                : null;
+
+            porTipo[tipo] = {
+                emitidas: senhas.filter(
+                    senha => senha.type === tipo
+                ).length,
+
+                atendidas: atendidas.filter(
+                    senha => senha.type === tipo
+                ).length,
+
+                tempoMedioAtendimento: tempoMedioTipo
+            };
+        }
+
         const resumo = {
             totalEmitidas: senhas.length,
             totalAtendidas: atendidas.length,
-
-            porTipo: {
-                SP: {
-                    emitidas: senhas.filter(s => s.type === 'SP').length,
-                    atendidas: atendidas.filter(s => s.type === 'SP').length
-                },
-
-                SE: {
-                    emitidas: senhas.filter(s => s.type === 'SE').length,
-                    atendidas: atendidas.filter(s => s.type === 'SE').length
-                },
-
-                SG: {
-                    emitidas: senhas.filter(s => s.type === 'SG').length,
-                    atendidas: atendidas.filter(s => s.type === 'SG').length
-                }
-            },
+            porTipo,
 
             tempoMedioAtendimento: temposValidos.length > 0
                 ? Math.round(tempoTotal / temposValidos.length)
@@ -628,16 +645,17 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
                 t.finished_at,
                 g.nome AS guiche,
                 CASE
-                    WHEN t.status = 'ATENDIDA'
-                    AND t.started_at IS NOT NULL
-                    AND t.finished_at IS NOT NULL
-                    THEN TIMESTAMPDIFF(
-                        SECOND,
-                        t.started_at,
-                        t.finished_at
-                    )
-                    ELSE NULL
-                END AS tempo_atendimento
+    WHEN t.status = 'ATENDIDA'
+        AND t.started_at IS NOT NULL
+        AND t.finished_at IS NOT NULL
+        AND t.finished_at >= t.started_at
+    THEN TIMESTAMPDIFF(
+        SECOND,
+        t.started_at,
+        t.finished_at
+    )
+    ELSE NULL
+END AS tempo_atendimento
             FROM tickets t
             LEFT JOIN guiches g ON t.guiche_id = g.id
             WHERE t.ticket_date >= ?
@@ -668,6 +686,20 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
         const porTipo = {};
 
         for (const tipo of ['SP', 'SE', 'SG']) {
+            const temposTipo = tempos.filter(
+                senha => senha.type === tipo
+            );
+
+            const tempoMedioTipo = temposTipo.length > 0
+                ? Math.round(
+                    temposTipo.reduce(
+                        (total, senha) =>
+                            total + Number(senha.tempo_atendimento),
+                        0
+                    ) / temposTipo.length
+                )
+                : null;
+
             porTipo[tipo] = {
                 emitidas: senhas.filter(
                     senha => senha.type === tipo
@@ -675,7 +707,9 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
 
                 atendidas: atendidas.filter(
                     senha => senha.type === tipo
-                ).length
+                ).length,
+
+                tempoMedioAtendimento: tempoMedioTipo
             };
         }
 
@@ -965,7 +999,7 @@ async function chamarProximaSenha(req, res) {
         await connection.execute(
             `UPDATE tickets
      SET status = 'CHAMADA',
-         called_at = NOW(),
+         called_at = NOW(3),
          guiche_id = ?
      WHERE id = ?`,
             [guicheId, ticket.id]
@@ -1159,7 +1193,7 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
         // Registra o horário da segunda chamada
         if (status === 'CHAMADA_NOVAMENTE') {
             await connection.execute(
-                'UPDATE tickets SET called_at = NOW() WHERE id = ?',
+                'UPDATE tickets SET called_at = NOW(3) WHERE id = ?',
                 [id]
             );
 
@@ -1198,7 +1232,7 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
         // Registra o horário de finalização
         if (status === 'ATENDIDA') {
             await connection.execute(
-                'UPDATE tickets SET finished_at = NOW() WHERE id = ?',
+                'UPDATE tickets SET finished_at = NOW(3) WHERE id = ?',
                 [id]
             );
 
