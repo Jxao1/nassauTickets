@@ -36,7 +36,9 @@ stateDiagram-v2
 - O atendimento pode ser iniciado após a primeira
   ou a segunda chamada.
 - O não comparecimento é registrado após duas chamadas.
-- A finalização libera o guichê.
+- A finalização do atendimento, o não comparecimento
+  e a expiração da senha liberam o guichê, quando
+  houver um guichê vinculado.
 - Senhas pendentes expiram ao final do expediente.
 - Atendimentos iniciados podem ser concluídos após as 17h.
 
