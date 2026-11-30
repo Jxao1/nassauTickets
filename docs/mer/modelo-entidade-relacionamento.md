@@ -27,9 +27,9 @@ erDiagram
 
     usuarios {
         int id PK
-        varchar nome
-        varchar usuario UK
-        varchar senha_hash
+        varchar(100) nome
+        	varchar(50) usuario UK
+        varchar(255) senha_hash
         enum perfil
         tinyint ativo
         datetime created_at
@@ -37,21 +37,21 @@ erDiagram
 
     tickets {
         int id PK
-        varchar code UK
+        	varchar(30) code UK
         enum type
         int sequence
         enum status
         date ticket_date
-        datetime created_at
-        datetime called_at
-        datetime finished_at
+        datetime(3) created_at
+        datetime(3) called_at
+        datetime(3) finished_at
         int guiche_id
-        datetime started_at
+        datetime(3) started_at
     }
 
     guiches {
         int id PK
-        varchar nome
+        	varchar(50) nome
         tinyint ativo
         int ticket_atual_id FK,UK
     }
@@ -61,7 +61,7 @@ erDiagram
         int ticket_id FK
         int guiche_id FK
         tinyint numero_chamada
-        datetime called_at
+        datetime(3) called_at
     }
 
     auditoria {
@@ -69,11 +69,10 @@ erDiagram
         int usuario_id FK
         int ticket_id FK
         int guiche_id FK
-        varchar acao
+        varchar(50) acao
         text detalhes
-        datetime created_at
+        datetime(3) created_at
     }
-
     ticket_counters {
         date ticket_date PK
         enum type PK
