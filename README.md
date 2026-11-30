@@ -1,121 +1,195 @@
-# nassauTickets
+ # nassauTickets
 
-Sistema web de controle de atendimento para um Laboratório de Análises Clínicas.
+Sistema web de controle de atendimento para um Laboratório de Análises Clínicas, desenvolvido como projeto acadêmico da UNINASSAU.
 
 ## Objetivo
 
-Gerenciar a emissão, organização, chamada e atendimento de senhas dos tipos SP (Prioritária), SE (Retirada de Exames) e SG (Geral), além de disponibilizar painel de chamadas e relatórios.
+Gerenciar a emissão, organização, chamada e atendimento de senhas, proporcionando organização das filas, controle dos guichês e acompanhamento dos indicadores de atendimento.
+
+O sistema disponibiliza três categorias de senhas:
+
+- SP – Senha Prioritária.
+- SE – Retirada de Exames.
+- SG – Senha Geral.
 
 ## Tecnologias
 
-- Frontend: React 19 + Vite
-- Backend: Node.js 22 + Express
-- Banco de dados: MySQL 8.0
+### Frontend
 
-## Arquitetura
-
-O nassauTickets utiliza uma arquitetura cliente-servidor,
-dividida em três camadas:
-
-- Frontend: interface web desenvolvida em React.
-- Backend: API REST desenvolvida em Node.js e Express.
-- Banco de dados: MySQL, responsável pelo armazenamento
-  das informações do sistema.
-
-A comunicação entre frontend e backend ocorre por
-requisições HTTP, utilizando o formato JSON.
-
-## Estrutura do projeto
-
-- `frontend/`: interfaces e componentes React.
-- `backend/`: API REST e regras de negócio.
-- `docs/branding/`: identidade visual.
-- `docs/mer/`: modelo entidade-relacionamento.
-- `docs/mockups/`: protótipos das interfaces.
-- `docs/models/uml/`: diagramas UML.
-- `docs/requirements/`: requisitos do sistema.
-- `.gitignore`: arquivos ignorados pelo Git.
-- `LICENSE`: licença do projeto.
-- `README.md`: documentação principal.
-## Como executar
+- React 19.
+- Vite 6.
+- JavaScript.
+- HTML5.
+- CSS3.
 
 ### Backend
 
-```bash
-cd backend
-npm install
-npm run dev
+- Node.js 22 LTS.
+- Express 4.
+- mysql2.
+- bcryptjs.
+- JSON Web Token (JWT).
+- CORS.
+- dotenv.
+
+### Banco de dados
+
+- MySQL 8.0.
+
+### Versionamento e documentação
+
+- Git.
+- GitHub.
+- Markdown.
+- Mermaid.
+
+## Justificativa técnica
+
+A escolha do Node.js com Express permite utilizar JavaScript tanto no frontend quanto no backend, facilitando o desenvolvimento e a manutenção do sistema.
+
+O Express oferece recursos para a criação de APIs REST, organização de rotas, utilização de middlewares e tratamento de requisições HTTP.
+
+O MySQL foi escolhido por oferecer armazenamento relacional, integridade dos dados e suporte a transações, necessárias para o controle das chamadas concorrentes.
+
+O React permite desenvolver interfaces utilizando componentes reutilizáveis, estados, eventos e atualização dinâmica das informações.
+
+## Arquitetura
+
+O nassauTickets utiliza uma arquitetura cliente-servidor, dividida em três camadas:
+
+- Frontend: interfaces desenvolvidas em React.
+- Backend: API REST desenvolvida em Node.js e Express.
+- Banco de dados: armazenamento relacional utilizando MySQL.
+
+A comunicação entre frontend e backend ocorre por requisições HTTP, utilizando o formato JSON.
+
+```mermaid
+flowchart LR
+    A[Frontend - React] <-->|HTTP e JSON| B[Backend - Express]
+    B <-->|SQL e transações| C[(MySQL)]
 ```
 
-A API ficará disponível em `http://localhost:3001`.
+## Estrutura do projeto
 
-### Frontend
+```text
+nassauTickets/
+├── backend/
+│   ├── scripts/
+│   ├── sql/
+│   ├── src/
+│   ├── .env.example
+│   ├── package-lock.json
+│   └── package.json
+├── docs/
+│   ├── branding/
+│   ├── mer/
+│   ├── mockups/
+│   ├── models/
+│   │   └── uml/
+│   └── requirements/
+├── frontend/
+│   ├── src/
+│   ├── index.html
+│   ├── package-lock.json
+│   └── package.json
+├── .gitignore
+├── LICENSE
+└── README.md
+```
 
-Em outro terminal:
+## Funcionalidades
+
+### Totem de emissão de senhas
+
+- Emissão anônima de senhas.
+- Seleção das categorias SP, SE e SG.
+- Numeração sequencial diária por categoria.
+- Geração automática do código de identificação.
+- Controle do horário de funcionamento.
+
+### Terminal do atendente
+
+- Autenticação de funcionários.
+- Seleção de guichê.
+- Visualização das senhas aguardando por categoria.
+- Chamada da próxima senha.
+- Segunda chamada.
+- Registro do início e término do atendimento.
+- Registro de não comparecimento.
+- Liberação do guichê após a conclusão da operação.
+
+### Painel de chamadas
+
+- Exibição destacada da última senha chamada.
+- Identificação do guichê responsável.
+- Histórico das cinco últimas senhas chamadas.
+- Atualização automática a cada dois segundos.
+- Anúncio sonoro das chamadas.
+- Indicação sonora de última chamada.
+- Controle de ativação do áudio.
+- Modo de tela cheia.
+
+### Área do gestor
+
+- Cadastro de atendentes.
+- Consulta e edição de funcionários.
+- Ativação e desativação de funcionários.
+- Relatórios diários e mensais.
+- Quantitativos de senhas emitidas e atendidas.
+- Tempo médio geral de atendimento.
+- Tempo médio de atendimento por categoria.
+- Detalhamento individual das senhas.
+- Consulta dos registros de auditoria.
+- Acesso às funcionalidades de atendimento.
+
+## Regras de negócio
+
+- O expediente ocorre das 07h às 17h.
+- As senhas são numeradas diariamente por categoria.
+- O código utiliza o formato YYMMDD-PPSQ.
+- A alternância de atendimento segue a sequência SP → (SE ou SG) → SP → (SE ou SG).
+- Entre SE e SG, a categoria SE possui preferência.
+- Caso uma categoria esteja indisponível, outra categoria disponível poderá ser atendida.
+- Qualquer guichê pode atender qualquer categoria.
+- Cada guichê pode possuir somente uma senha ativa.
+- Cada senha pode receber no máximo duas chamadas.
+- Após duas chamadas sem comparecimento, a senha pode ser marcada como NÃO_COMPARECEU.
+- O painel não apresenta antecipadamente as próximas senhas.
+- As senhas pendentes são expiradas após o encerramento do expediente.
+- Atendimentos já iniciados podem ser finalizados após o encerramento.
+- O tempo médio considera atendimentos concluídos com horários válidos.
+
+## Pré-requisitos
+
+Antes de executar o sistema, é necessário possuir:
+
+- Node.js 22 LTS.
+- npm.
+- MySQL Server 8.0.
+- Git.
+- Navegador web atualizado.
+
+## Instalação
+
+Os comandos devem ser executados a partir da pasta do projeto, salvo quando indicado outro diretório.
+
+### 1. Instalar as dependências do backend
+
+```bash
+cd backend
+npm ci
+```
+
+### 2. Instalar as dependências do frontend
+
+Em outro terminal, a partir da raiz do projeto:
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm ci
 ```
 
-O Vite exibirá o endereço local da aplicação.
-
-## Configuração
-
-Copie o arquivo `backend/.env.example` para `backend/.env`.
-
-Configure as variáveis de ambiente:
-
-- PORT: porta da API.
-- DB_HOST: endereço do servidor MySQL.
-- DB_PORT: porta do MySQL.
-- DB_USER: usuário do banco de dados.
-- DB_PASSWORD: senha do banco de dados.
-- DB_NAME: nome do banco de dados.
-- JWT_SECRET: chave secreta de autenticação.
-- JWT_EXPIRES_IN: tempo de validade do token.
-- HORARIO_ABERTURA: horário de início do atendimento.
-- HORARIO_FECHAMENTO: horário de encerramento.
-- IGNORAR_HORARIO: opção exclusiva para testes.
-
-Para utilização normal, mantenha `IGNORAR_HORARIO=false`.
-
-O arquivo `.env` contém informações confidenciais e não deve ser publicado no GitHub.
-## Funcionalidades
-
-### Totem de atendimento
-- Emissão de senhas prioritárias, gerais e retirada de exames.
-- Geração automática de códigos de identificação.
-- Controle do horário de funcionamento.
-
-### Painel de atendimento
-- Seleção de guichê.
-- Chamada da próxima senha.
-- Segunda chamada.
-- Registro de início e término do atendimento.
-- Registro de não comparecimento.
-- Controle da fila de espera.
-
-### Painel de chamadas
-- Exibição das últimas cinco senhas chamadas.
-- Identificação do guichê.
-- Anúncio sonoro das senhas.
-- Modo de tela cheia.
-- Atualização automática.
-
-### Painel administrativo
-- Cadastro e gerenciamento de funcionários.
-- Relatório diário de atendimentos.
-- Relatório mensal de atendimentos.
-- Consulta de registros de auditoria.
-
-### Segurança
-- Autenticação utilizando JWT.
-- Proteção de senhas utilizando bcrypt.
-- Controle de acesso por perfil.
-- Proteção das rotas administrativas.
-- Configurações confidenciais em variáveis de ambiente.
+No Windows, caso o PowerShell bloqueie a execução do npm, utilize npm.cmd no lugar de npm.
 
 ## Inicialização do banco de dados
 
@@ -124,11 +198,57 @@ Para uma instalação nova, execute os arquivos SQL na seguinte ordem:
 1. `backend/sql/schema.sql`: cria o banco de dados e suas tabelas.
 2. `backend/sql/seed.sql`: cadastra os três guichês iniciais.
 
+A importação pode ser realizada utilizando o cliente MySQL ou uma ferramenta de administração compatível.
+
 Utilize a codificação UTF-8 durante a importação.
 
-### Criação do gestor inicial
+Não execute novamente o arquivo de estrutura sobre um banco de dados em utilização sem realizar um backup e verificar seus comandos.
 
-Após configurar o banco de dados e instalar as dependências do backend, acesse a pasta `backend`.
+## Configuração do backend
+
+Copie o arquivo `backend/.env.example` para `backend/.env`.
+
+No PowerShell, a partir da raiz do projeto:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Configure as seguintes variáveis:
+
+| Variável | Descrição | Valor de referência |
+|---|---|---|
+| PORT | Porta da API | 3001 |
+| DB_HOST | Endereço do MySQL | localhost |
+| DB_PORT | Porta do MySQL | 3307 |
+| DB_USER | Usuário do banco | root |
+| DB_PASSWORD | Senha do banco | Configurar localmente |
+| DB_NAME | Nome do banco | nassautickets_db |
+| HORARIO_ABERTURA | Início do expediente | 07:00 |
+| HORARIO_FECHAMENTO | Encerramento do expediente | 17:00 |
+| IGNORAR_HORARIO | Opção exclusiva para testes | false |
+| JWT_SECRET | Chave secreta de autenticação | Gerar localmente |
+| JWT_EXPIRES_IN | Validade do token | 8h |
+
+A porta 3307 corresponde ao ambiente utilizado durante o desenvolvimento. Caso o MySQL utilize a porta padrão 3306, ajuste a variável DB_PORT.
+
+O usuário root é uma referência para a instalação local. Para ambientes de produção, recomenda-se utilizar um usuário exclusivo com permissões limitadas.
+
+Para gerar uma chave secreta de autenticação, execute:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Insira a chave gerada na variável JWT_SECRET do arquivo `.env`.
+
+Para utilização normal, mantenha IGNORAR_HORARIO=false.
+
+O arquivo `.env` contém informações confidenciais e não deve ser publicado no GitHub.
+
+## Criação do gestor inicial
+
+Após inicializar o banco de dados, configurar o ambiente e instalar as dependências do backend, acesse a pasta `backend`.
 
 No PowerShell, execute:
 
@@ -144,22 +264,166 @@ Remove-Item Env:GESTOR_NOME, Env:GESTOR_USUARIO, Env:GESTOR_SENHA
 Remove-Variable senha
 ```
 
-O script cria o gestor inicial com a senha criptograficamente protegida por hash e impede um novo cadastro caso já exista um gestor.
+O script cria o gestor inicial com a senha protegida por hash e impede um novo cadastro caso já exista um gestor.
+
+Os demais atendentes podem ser cadastrados pela área administrativa.
 
 Não publique senhas ou credenciais no repositório.
 
-## Regras iniciais do projeto
+## Como executar
 
-- Expediente: 07h às 17h.
-- Tipos de senha: SP, SE e SG.
-- Prioridade: SP; depois SE; depois SG, observando a alternância especificada no documento da atividade.
-- O painel apresenta as cinco últimas senhas chamadas.
-- Após duas chamadas sem comparecimento, a senha pode ser marcada como `NAO_COMPARECEU`.
+### Backend
+
+A partir da raiz do projeto:
+
+```bash
+cd backend
+npm run dev
+```
+
+A API ficará disponível em:
+
+http://localhost:3001
+
+Para executar sem o modo de monitoramento de alterações:
+
+```bash
+npm start
+```
+
+### Frontend
+
+Em outro terminal, a partir da raiz do projeto:
+
+```bash
+cd frontend
+npm run dev
+```
+
+O Vite exibirá o endereço local da aplicação.
+
+## Endereços de acesso
+
+Considerando a porta padrão do frontend:
+
+| Interface | Endereço | Autenticação |
+|---|---|---|
+| Totem | http://localhost:5173/ | Não |
+| Atendente | http://localhost:5173/atendente | Sim |
+| Painel | http://localhost:5173/painel | Não |
+| Gestor | http://localhost:5173/gestor | Sim |
+
+Endpoint de verificação da API:
+
+http://localhost:3001/api/health
+
+O frontend e o backend devem permanecer em execução durante a utilização do sistema.
+
+Caso o Vite utilize outra porta, ajuste os endereços de acesso conforme indicado no terminal.
+
+## Utilização do sistema
+
+1. Acesse a área do gestor e cadastre os atendentes.
+2. Utilize o totem para emitir senhas.
+3. Acesse o terminal do atendente.
+4. Selecione um guichê disponível.
+5. Solicite a próxima senha.
+6. Acompanhe a chamada pelo painel.
+7. Habilite o áudio do painel, quando necessário.
+8. Inicie e finalize o atendimento ou registre o não comparecimento.
+9. Consulte os relatórios e registros de auditoria pela área do gestor.
+
+## Build do frontend
+
+Na pasta `frontend`, execute:
+
+```bash
+npm run build
+```
+
+Os arquivos gerados serão disponibilizados no diretório `dist/`.
+
+Para visualizar localmente o resultado do build:
+
+```bash
+npm run preview
+```
+
+O comando preview destina-se à conferência local do build e não substitui uma configuração de hospedagem em produção.
+
+## Segurança e integridade dos dados
+
+O sistema utiliza:
+
+- Autenticação baseada em JWT.
+- Proteção de senhas por hash utilizando bcryptjs.
+- Controle de acesso por perfil.
+- Verificação de usuários ativos.
+- Proteção das rotas administrativas.
+- Variáveis de ambiente para configurações confidenciais.
+- Consultas SQL parametrizadas.
+- Transações para controle de operações concorrentes.
+- Registro de operações de atendimento e administrativas.
+- Emissão de senhas sem identificação pessoal do cliente.
+
+Esses mecanismos contribuem para a segurança e integridade do sistema, mas não substituem uma avaliação completa de segurança antes de uma implantação real.
+
+## Interfaces
+
+### Totem
+
+![Totem de emissão de senhas](docs/mockups/totem.png)
+
+### Painel de chamadas
+
+![Painel de chamadas](docs/mockups/painel.png)
+
+### Área do gestor
+
+![Área do gestor](docs/mockups/gestor.png)
+
+As demais interfaces estão disponíveis na documentação dos mockups.
+
+## Documentação
+
+- [Requisitos do sistema](docs/requirements/requisitos-iniciais.md).
+- [Casos de uso](docs/requirements/casos-de-uso.md).
+- [Identidade visual](docs/branding/identidade-visual.md).
+- [Mockups das interfaces](docs/mockups/README.md).
+- [Modelo Entidade-Relacionamento](docs/mer/modelo-entidade-relacionamento.md).
+- [Diagrama de casos de uso](docs/models/uml/casos-de-uso.md).
+- [Diagrama de estados](docs/models/uml/diagrama-de-estados.md).
+- [Diagrama de sequência](docs/models/uml/diagrama-de-sequencia.md).
+
+## Testes realizados
+
+Durante o desenvolvimento, foram realizados testes relacionados a:
+
+- Emissão e numeração das senhas.
+- Alternância entre categorias.
+- Preferência de retirada de exames.
+- Chamadas em múltiplos guichês.
+- Limite de duas chamadas.
+- Registro de não comparecimento.
+- Encerramento do expediente.
+- Expiração de senhas pendentes.
+- Finalização de atendimentos após o expediente.
+- Autenticação e controle de acesso.
+- Relatórios e auditoria.
+- Responsividade em resolução móvel simulada.
+- Geração do build do frontend.
+- Inicialização de um banco de dados de teste.
+
+Os dados utilizados nos testes são simulados e não representam atendimentos reais de um laboratório.
 
 ## Branches
 
-- `main`: versão estável para entrega.
-- `dev`: branch de desenvolvimento. As implementações devem ser feitas em `dev` e depois integradas à `main` por merge.
+- `main`: versão estável destinada à entrega.
+- `dev`: branch utilizada para o desenvolvimento.
+
+As alterações são realizadas na branch dev e posteriormente integradas à main por meio de merge.
+
+O histórico de commits registra a evolução do projeto.
 
 ## Membros
 
@@ -167,33 +431,35 @@ Não publique senhas ou credenciais no repositório.
 |---|---|---|
 | PREENCHER | PREENCHER | Scrum Master, Documentador, Desenvolvedor e Testador |
 
-> Atualize os dados acima com seu nome e matrícula antes da entrega.
-
 ## Status do projeto
 
-Sistema em fase de testes, revisão e documentação.
+Sistema com as principais funcionalidades implementadas, em fase de revisão, documentação e validação final.
 
-Funcionalidades principais implementadas:
+Etapas concluídas:
 
-- Emissão e gerenciamento de senhas.
-- Atendimento em múltiplos guichês.
-- Painel de chamadas com anúncio sonoro.
-- Autenticação e controle de acesso.
-- Gerenciamento de funcionários.
-- Relatórios diários e mensais.
-- Auditoria de atendimentos.
+- Implementação das interfaces.
+- Implementação da API REST.
 - Integração com MySQL.
+- Implementação das regras de atendimento.
+- Autenticação e gerenciamento de funcionários.
+- Relatórios e auditoria.
+- Scripts de inicialização do banco de dados.
+- Modelo Entidade-Relacionamento.
+- Diagramas UML.
+- Revisão dos requisitos.
+- Testes das principais regras de negócio.
 
 Etapas pendentes:
 
-- Script de instalação do banco de dados.
-- Documentação técnica.
-- Diagramas UML e MER.
-- Revisão dos requisitos.
-- Testes finais.
+- Finalização da documentação.
+- Revisão técnica e de segurança.
+- Validação final do sistema.
+- Integração da branch dev à main.
 - Publicação no GitHub.
+- Produção do vídeo de apresentação.
 
 ## Licença
 
 Projeto disponibilizado sob a licença MIT.
-Consulte o arquivo LICENSE para mais informações.
+
+Consulte o arquivo [LICENSE](LICENSE) para mais informações.
