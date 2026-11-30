@@ -202,11 +202,11 @@ não representando uma validação em todos os dispositivos.
 | TI09 | Verificação do endpoint de saúde da API | Aprovado |
 | TI10 | Disponibilidade do servidor frontend | Aprovado |
 
-A inicialização em banco separado e o build foram
-validados durante o desenvolvimento.
+A instalação limpa foi realizada em 30/11/2026, utilizando uma cópia independente da branch dev, um banco de dados separado e um usuário exclusivo do MySQL.
 
-Uma nova instalação limpa e um novo build deverão ser
-realizados após a conclusão das alterações finais.
+A instalação das dependências, a inicialização do banco, a criação do gestor inicial e a execução das funcionalidades foram aprovadas.
+
+O build final também foi gerado e executado com sucesso.
 
 ## 10. Testes de segurança
 
@@ -219,7 +219,6 @@ realizados após a conclusão das alterações finais.
 | TS05 | Auditoria de vulnerabilidades das dependências | Aprovado |
 | TS06 | Revisão parcial de credenciais no histórico Git | Aprovado |
 | TS07 | Avaliação completa de segurança | Pendente |
-
 | TS08 | Validação de credenciais de login inválidas | Aprovado |
 | TS09 | Acesso sem token ou com token inválido | Aprovado |
 | TS10 | Restrição administrativa para atendente | Aprovado |
@@ -273,6 +272,74 @@ Em 30/11/2026, foram conferidos:
 O endpoint /api/health retornou status ok.
 
 O servidor frontend retornou o código HTTP 200.
+### 11.1. Validação final em ambiente independente
+
+Em 30/11/2026, foi realizada uma instalação independente do nassauTickets a partir da branch dev.
+
+O ambiente de validação utilizou:
+
+- Diretório: nassauTickets-validacao.
+- Banco de dados: nassautickets_validacao.
+- Backend: porta 3002.
+- Usuário exclusivo do MySQL.
+- Dependências instaladas com npm ci.
+- Arquivo .env configurado localmente.
+
+Foram confirmadas a criação das sete tabelas, a inicialização dos três guichês e a criação do gestor inicial.
+
+| Cenário testado | Situação |
+|---|---|
+| Instalação das dependências do backend | Aprovado |
+| Instalação das dependências do frontend | Aprovado |
+| Ausência do arquivo .env na clonagem | Aprovado |
+| Inicialização do banco independente | Aprovado |
+| Conexão com usuário exclusivo | Aprovado |
+| Criação do gestor inicial | Aprovado |
+| Emissão de senha SP | Aprovado |
+| Emissão de senha SE | Aprovado |
+| Emissão de senha SG | Aprovado |
+| Cadastro de funcionário fictício | Aprovado |
+| Login do atendente | Aprovado |
+| Chamada da próxima senha | Aprovado |
+| Exibição da senha no painel | Aprovado |
+| Anúncio sonoro | Aprovado |
+| Segunda chamada | Aprovado |
+| Início do atendimento | Aprovado |
+| Finalização do atendimento | Aprovado |
+| Registro de não comparecimento | Aprovado |
+| Relatório diário | Aprovado |
+| Relatório mensal | Aprovado |
+| Registros de auditoria | Aprovado |
+| Bloqueio de emissão fora do expediente após reinicialização | Aprovado |
+
+Durante a validação do horário de funcionamento, foi identificada uma ocorrência em que o backend permaneceu com a configuração anterior em execução. Após a reinicialização correta do servidor, o bloqueio de emissão fora do expediente apresentou o comportamento esperado.
+
+### 11.2. Build final
+
+O build foi gerado com sucesso tanto no ambiente independente quanto no projeto original.
+
+Resultados da compilação final do projeto original:
+
+| Indicador | Resultado |
+|---|---|
+| Vite | 6.4.6 |
+| Módulos processados | 32 |
+| Tempo de compilação | 1,02 segundos |
+| Arquivo index.html | 0,40 kB |
+| Arquivo CSS | 14,59 kB |
+| Arquivo JavaScript | 256,29 kB |
+| Existência de dist/index.html | Confirmada |
+
+As interfaces do build final foram verificadas localmente.
+
+| Interface | Situação |
+|---|---|
+| Totem | Aprovado |
+| Atendente | Aprovado |
+| Painel de chamadas | Aprovado |
+| Gestor | Aprovado |
+
+Os testes confirmaram a possibilidade de instalação e execução local do projeto em um ambiente independente, utilizando dados simulados.
 
 ## 12. Evidências dos testes
 
@@ -369,9 +436,6 @@ conformidade com a LGPD.
 
 ### 15.1. Antes da entrega acadêmica
 
-- Instalação limpa da versão final em banco separado.
-- Geração e validação do build final.
-- Repetição dos testes de emissão, chamada e atendimento após as últimas alterações do backend.
 - Revisão da privacidade dos metadados do Git antes da publicação.
 - Confirmação da interpretação dos 5% de abandono com o responsável pela atividade acadêmica.
 
@@ -385,14 +449,12 @@ conformidade com a LGPD.
 
 ## 16. Conclusão
 
-Os testes realizados demonstraram o funcionamento das principais
-funcionalidades e regras de negócio do nassauTickets nos cenários
-avaliados. A revisão técnica acadêmica incluiu segurança, desempenho,
-disponibilidade, acessibilidade e privacidade.
+Os testes realizados demonstraram o funcionamento das principais funcionalidades e regras de negócio do nassauTickets nos cenários avaliados.
 
-As aprovações referem-se aos cenários executados durante o
-desenvolvimento, em ambiente local e com dados simulados. Não
-representam cobertura automatizada nem certificação para produção.
+A revisão técnica acadêmica contemplou segurança, desempenho, disponibilidade, acessibilidade, privacidade e integração entre os componentes do sistema.
 
-O projeto segue para a validação final e instalação limpa. Este
-relatório deverá ser atualizado após os testes restantes.
+A instalação independente, a inicialização do banco de dados, a execução das funcionalidades e a geração do build final foram concluídas com sucesso.
+
+As aprovações referem-se aos cenários executados em ambiente local e com dados simulados. Não representam cobertura automatizada, certificação de segurança ou garantia de funcionamento em produção.
+
+Concluída a validação técnica final, o projeto segue para a revisão pré-publicação, disponibilização no GitHub e elaboração do vídeo de apresentação.
