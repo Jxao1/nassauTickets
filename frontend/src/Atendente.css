@@ -237,4 +237,28 @@
     width: auto;
     margin: 0;
     white-space: nowrap;
+}/* Ajustes para dispositivos móveis */
+@media (max-width: 600px) {
+    .atendente-acoes {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .atendente-acoes button,
+    .atendente-acoes .atendente-logout {
+        width: 100%;
+        min-height: 48px;
+        white-space: normal;
+    }
+
+    .atendente-usuario {
+        flex-wrap: wrap;
+    }
+
+    .atendente-guiche select {
+        min-height: 44px;
+        font-size: 16px;
+    }
 }
