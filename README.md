@@ -117,6 +117,37 @@ O arquivo `.env` contém informações confidenciais e não deve ser publicado n
 - Proteção das rotas administrativas.
 - Configurações confidenciais em variáveis de ambiente.
 
+## Inicialização do banco de dados
+
+Para uma instalação nova, execute os arquivos SQL na seguinte ordem:
+
+1. `backend/sql/schema.sql`: cria o banco de dados e suas tabelas.
+2. `backend/sql/seed.sql`: cadastra os três guichês iniciais.
+
+Utilize a codificação UTF-8 durante a importação.
+
+### Criação do gestor inicial
+
+Após configurar o banco de dados e instalar as dependências do backend, acesse a pasta `backend`.
+
+No PowerShell, execute:
+
+```powershell
+$env:GESTOR_NOME = "Administrador"
+$env:GESTOR_USUARIO = "admin"
+$senha = Read-Host "Digite a senha do gestor" -AsSecureString
+$env:GESTOR_SENHA = [System.Net.NetworkCredential]::new("", $senha).Password
+
+node scripts/criar-gestor.js
+
+Remove-Item Env:GESTOR_NOME, Env:GESTOR_USUARIO, Env:GESTOR_SENHA
+Remove-Variable senha
+```
+
+O script cria o gestor inicial com a senha criptograficamente protegida por hash e impede um novo cadastro caso já exista um gestor.
+
+Não publique senhas ou credenciais no repositório.
+
 ## Regras iniciais do projeto
 
 - Expediente: 07h às 17h.
