@@ -222,7 +222,7 @@ Configure as seguintes variáveis:
 | PORT | Porta da API | 3001 |
 | DB_HOST | Endereço do MySQL | localhost |
 | DB_PORT | Porta do MySQL | 3307 |
-| DB_USER | Usuário do banco | root |
+| DB_USER | Usuário exclusivo da aplicação | nassautickets_app |
 | DB_PASSWORD | Senha do banco | Configurar localmente |
 | DB_NAME | Nome do banco | nassautickets_db |
 | HORARIO_ABERTURA | Início do expediente | 07:00 |
@@ -233,7 +233,73 @@ Configure as seguintes variáveis:
 
 A porta 3307 corresponde ao ambiente utilizado durante o desenvolvimento. Caso o MySQL utilize a porta padrão 3306, ajuste a variável DB_PORT.
 
-O usuário root é uma referência para a instalação local. Para ambientes de produção, recomenda-se utilizar um usuário exclusivo com permissões limitadas.
+
+### Criação do usuário exclusivo do MySQL
+
+Após a criação do banco de dados e a execução dos arquivos
+schema.sql e seed.sql, acesse o MySQL com uma conta administrativa.
+
+Crie um usuário exclusivo para a aplicação:
+
+```sql
+CREATE USER 'nassautickets_app'@'localhost'
+IDENTIFIED BY RANDOM PASSWORD;
+```
+
+Guarde a senha gerada pelo MySQL em um local seguro.
+
+Conceda somente as permissões necessárias ao funcionamento
+da aplicação:
+
+```sql
+GRANT SELECT, INSERT, UPDATE
+ON `nassautickets_db`.*
+TO 'nassautickets_app'@'localhost';
+```
+
+Verifique as permissões concedidas:
+
+```sql
+SHOW GRANTS FOR 'nassautickets_app'@'localhost';
+```
+
+Configure o arquivo backend/.env com as credenciais do
+usuário criado:
+
+```env
+DB_USER=nassautickets_app
+DB_PASSWORD="SENHA_GERADA_PELO_MYSQL"
+```
+
+O nassauTickets utiliza o princípio do menor privilégio,
+limitando o acesso da aplicação às operações de consulta,
+inserção e atualização de registros no banco do projeto.
+
+O usuário root deve ser reservado para tarefas administrativas,
+como criação do banco, importação do schema e manutenção.
+
+As variáveis DB_HOST, DB_USER, DB_PASSWORD, DB_NAME e DB_PORT
+são obrigatórias. A porta deve ser um número inteiro válido
+entre 1 e 65535.
+
+O pool de conexões utiliza as seguintes configurações:
+
+- Limite de 10 conexões simultâneas.
+- Limite de 50 solicitações aguardando conexão.
+- Tempo limite de estabelecimento da conexão de 10 segundos.
+- Codificação de caracteres utf8mb4.
+
+Para verificar a conexão, execute dentro da pasta backend:
+
+```bash
+node --input-type=module -e "import db from './src/database.js'; const [rows] = await db.query('SELECT DATABASE() AS banco, CURRENT_USER() AS usuario'); console.table(rows); await db.end();"
+```
+
+O resultado esperado deve apresentar o banco nassautickets_db
+e o usuário nassautickets_app@localhost.
+
+Nunca inclua senhas reais ou chaves secretas no repositório Git.
+
 
 Para gerar uma chave secreta de autenticação, execute:
 
