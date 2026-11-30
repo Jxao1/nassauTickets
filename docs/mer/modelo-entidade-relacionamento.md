@@ -28,7 +28,7 @@ erDiagram
     usuarios {
         int id PK
         varchar(100) nome
-        	varchar(50) usuario UK
+            varchar(50) usuario UK
         varchar(255) senha_hash
         enum perfil
         tinyint ativo
@@ -37,7 +37,7 @@ erDiagram
 
     tickets {
         int id PK
-        	varchar(30) code UK
+            varchar(30) code UK
         enum type
         int sequence
         enum status
@@ -51,7 +51,7 @@ erDiagram
 
     guiches {
         int id PK
-        	varchar(50) nome
+            varchar(50) nome
         tinyint ativo
         int ticket_atual_id FK,UK
     }
