@@ -1096,11 +1096,6 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
     try {
         connection = await db.getConnection();
         await connection.beginTransaction();
-        // Bloqueia o guichê antes de atualizar a senha
-        await connection.execute(
-            'SELECT id FROM guiches WHERE id = ? FOR UPDATE',
-            [1]
-        );
         const guicheId = Number(req.body.guicheId ?? 1);
 
         if (!Number.isInteger(guicheId) || guicheId <= 0) {
