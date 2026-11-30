@@ -126,11 +126,27 @@ async function encerrarFila() {
 }
 // Autenticação dos usuários
 app.post('/api/login', async (req, res) => {
-    const { usuario, senha } = req.body;
+    const { usuario, senha } = req.body || {};
 
-    if (!usuario || !senha) {
+    // Valida as credenciais recebidas
+    if (
+        typeof usuario !== 'string' ||
+        typeof senha !== 'string' ||
+        !usuario.trim() ||
+        !senha.trim()
+    ) {
         return res.status(400).json({
             error: 'Informe o usuário e a senha.'
+        });
+    }
+
+    // Verifica os limites das credenciais
+    if (
+        usuario.length > 50 ||
+        Buffer.byteLength(senha, 'utf8') > 72
+    ) {
+        return res.status(400).json({
+            error: 'Usuário ou senha inválidos.'
         });
     }
 
@@ -166,6 +182,7 @@ app.post('/api/login', async (req, res) => {
             },
             process.env.JWT_SECRET,
             {
+                algorithm: 'HS256',
                 expiresIn: process.env.JWT_EXPIRES_IN || '8h'
             }
         );

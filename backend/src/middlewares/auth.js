@@ -18,6 +18,12 @@ export async function autenticar(req, res, next) {
         dados = jwt.verify(token, process.env.JWT_SECRET, {
             algorithms: ['HS256']
         });
+        // Valida o identificador do usuário
+if (!Number.isInteger(dados?.id) || dados.id <= 0) {
+    return res.status(401).json({
+        error: 'Token inválido.'
+    });
+}
     } catch (erro) {
         return res.status(401).json({
             error: 'Token inválido ou expirado.'
