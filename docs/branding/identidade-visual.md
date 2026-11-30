@@ -8,24 +8,37 @@ nassauTickets
 
 A identidade visual do nassauTickets busca transmitir organização, confiança, simplicidade e eficiência no atendimento de um laboratório de análises clínicas.
 
-A interface utiliza cores institucionais, elementos arredondados e uma organização visual que facilita a identificação das funcionalidades.
+O sistema utiliza tonalidades de azul, elementos arredondados, hierarquia visual e identificação textual das funcionalidades.
 
-## 3. Paleta de cores
+A identidade visual contempla cinco interfaces:
+
+- Totem de emissão de senhas.
+- Login.
+- Atendente.
+- Painel de chamadas.
+- Gestor.
+
+## 3. Paleta de cores institucional
 
 | Cor | Código HEX | Aplicação |
 |---|---|---|
-| Azul institucional | #153D70 | Marca e destaque institucional |
-| Azul petróleo | #217C91 | Gradiente institucional |
-| Azul escuro | #17243B | Texto principal |
-| Cinza azulado claro | #F3F6FB | Fundo das páginas |
-| Branco | #FFFFFF | Cartões e superfícies |
-| Cinza azulado | #60728C | Textos secundários |
-| Cinza | #68788E | Descrições |
-| Cinza claro | #E5EAF0 | Divisórias |
-| Verde claro | #E5F5EF | Confirmação de emissão |
-| Vermelho | #B42318 | Mensagens de erro |
+| Azul institucional | #153D70 | Marca do totem |
+| Azul petróleo | #217C91 | Gradiente do totem |
+| Azul escuro | #142C4E | Login e gestor |
+| Azul institucional escuro | #102C49 | Atendente |
+| Azul profundo | #102B46 | Fundo do painel |
+| Azul de destaque | #2563EB | Botões e chamadas |
+| Branco | #FFFFFF | Cartões e textos sobre fundos escuros |
+| Cinza azulado claro | #F3F6FB | Fundo do totem |
+| Cinza azulado claro | #EEF2F7 | Fundo do login e gestor |
+| Cinza claro | #F1F5F9 | Fundo do atendente |
+| Cinza azulado | #64748B | Textos secundários |
+| Verde | #16A34A | Ações positivas |
+| Vermelho | #DC2626 | Ações de ausência e desativação |
 
 ## 4. Identificação dos tipos de senha
+
+### Totem
 
 | Tipo | Descrição | Cor | Código HEX |
 |---|---|---|---|
@@ -33,81 +46,184 @@ A interface utiliza cores institucionais, elementos arredondados e uma organiza�
 | SE | Retirada de Exames | Verde | #176B4B |
 | SG | Senha Geral | Marrom alaranjado | #99550B |
 
-A identificação das senhas utiliza cores, siglas e descrições textuais, evitando depender exclusivamente das cores.
+### Atendente
+
+| Tipo | Cor do contador |
+|---|---|
+| SP | #2563EB |
+| SE | #0D9488 |
+| SG | #64748B |
+
+A identificação das categorias utiliza cores, siglas ou descrições textuais, evitando depender exclusivamente das cores.
 
 ## 5. Tipografia
 
-A família tipográfica definida no CSS é:
+O CSS principal declara a família tipográfica Inter, Arial, sans-serif.
 
-- Inter: fonte principal preferencial.
-- Arial: fonte alternativa.
-- Sans-serif: família genérica de segurança.
+A fonte Inter é definida como preferencial, sem carregamento explícito nos arquivos CSS e HTML revisados. Caso não esteja disponível, o navegador utiliza as fontes alternativas.
 
-| Elemento | Tamanho |
-|---|---|
-| Título principal | 22px |
-| Título de boas-vindas | 38px |
-| Siglas das senhas | 24px |
-| Resultado da emissão | 32px |
-| Identificação institucional | 10px |
+As interfaces do atendente e do painel utilizam Arial, sans-serif.
+
+| Interface | Elemento | Tamanho |
+|---|---|---|
+| Totem | Título principal | 22px |
+| Totem | Título de boas-vindas | 38px |
+| Totem | Siglas das senhas | 24px |
+| Totem | Resultado da emissão | 32px |
+| Login | Título principal | 32px |
+| Login | Campos de entrada | 15px |
+| Atendente | Título do cabeçalho | 26px |
+| Atendente | Contadores | 36px |
+| Atendente | Senha atual | 28px a 52px |
+| Painel | Título do cabeçalho | 32px |
+| Painel | Senha atual | 36px a 90px |
+| Painel | Identificação do guichê | 36px |
+| Painel | Senhas do histórico | 16px a 28px |
+| Gestor | Título principal | 28px |
+| Gestor | Títulos das seções | 26px |
+| Gestor | Contadores | 32px |
+| Gestor | Textos das tabelas | 14px |
 
 ## 6. Componentes visuais
 
-### Marca
+### 6.1. Totem
 
-- Dimensões de 48 × 48 pixels.
-- Fundo azul institucional.
-- Texto branco.
-- Bordas arredondadas de 14 pixels.
-- Peso tipográfico 800.
+A interface de emissão apresenta:
 
-### Cartões de emissão
+- Marca com dimensões de 48 × 48 pixels.
+- Fundo da marca em #153D70.
+- Bordas da marca arredondadas de 14 pixels.
+- Cartões brancos com bordas arredondadas de 16 pixels.
+- Espaçamento interno dos cartões de 25 pixels.
+- Área de boas-vindas com gradiente de 120 graus entre #153D70 e #217C91.
+- Confirmação de emissão com fundo #E5F5EF e texto #176B4B.
+- Mensagens de erro na cor #B42318.
+- Rodapé na cor #8290A3.
 
-- Fundo branco.
-- Bordas arredondadas de 16 pixels.
-- Espaçamento interno de 25 pixels.
-- Identificação por sigla e descrição.
-- Destaque visual ao posicionar o cursor.
+### 6.2. Login
 
-### Área de boas-vindas
+A interface de autenticação apresenta:
 
-- Gradiente de 120 graus.
-- Transição entre #153D70 e #217C91.
-- Texto branco.
-- Bordas arredondadas de 20 pixels.
+- Cartão centralizado horizontal e verticalmente.
+- Largura máxima de 420 pixels.
+- Espaçamento interno de 40 pixels.
+- Bordas do cartão arredondadas de 16 pixels.
+- Campos e botão com bordas arredondadas de 8 pixels.
+- Botão de acesso na cor #142C4E.
+- Destaque dos campos em foco na cor #2563EB.
+- Mensagens de erro com fundo #FEE2E2 e texto #B91C1C.
 
-### Mensagens de confirmação
+### 6.3. Atendente
 
-- Fundo verde claro.
-- Texto verde escuro.
-- Apresentação centralizada da senha emitida.
+A interface de atendimento apresenta:
 
-### Mensagens de erro
+- Cabeçalho institucional na cor #102C49.
+- Seletor de guichê na cor #244664.
+- Área de conteúdo com largura máxima de 1100 pixels.
+- Contadores de senhas com bordas arredondadas de 12 pixels.
+- Cartão da senha atual com bordas arredondadas de 16 pixels.
+- Indicador de status com fundo #FEF3C7 e texto #92400E.
+- Botões de atendimento com bordas arredondadas de 10 pixels.
 
-- Texto vermelho.
-- Apresentação centralizada.
+As ações possuem identificação visual específica:
 
-## 7. Responsividade
+| Ação | Código HEX |
+|---|---|
+| Chamar próxima senha | #2563EB |
+| Chamar novamente | #D97706 |
+| Iniciar atendimento | #16A34A |
+| Finalizar atendimento | #475569 |
+| Não compareceu | #DC2626 |
 
-O totem apresenta três cartões de emissão lado a lado em telas maiores.
+### 6.4. Painel de chamadas
 
-Em telas com largura de até 650 pixels, os cartões são organizados em uma única coluna e o título de boas-vindas é reduzido para 29 pixels.
+O painel utiliza fundos escuros e textos claros, priorizando a legibilidade das informações exibidas.
 
-## 8. Acessibilidade
+| Elemento | Código HEX |
+|---|---|
+| Fundo principal | #102B46 |
+| Cabeçalho e rodapé | #0B2035 |
+| Cartão da senha atual | #1B3C5C |
+| Área do histórico | #16334F |
+| Itens do histórico | #234766 |
+| Identificação do guichê | #2563EB |
+| Textos secundários | #B9CDE0 |
+| Indicador de áudio ativado | #166534 |
+
+O conteúdo é organizado em duas colunas, com proporção de 1,5fr e 1fr em telas maiores.
+
+Os cartões principais possuem bordas arredondadas de 20 pixels. O painel também apresenta controles de ativação do áudio e tela cheia.
+
+### 6.5. Gestor
+
+A interface administrativa apresenta:
+
+- Cabeçalho institucional na cor #142C4E.
+- Área de conteúdo com largura máxima de 1200 pixels.
+- Menu organizado em cartões brancos.
+- Bordas dos cartões arredondadas de 12 pixels.
+- Formulários com largura máxima de 500 pixels.
+- Campos e botões com bordas arredondadas de 8 pixels.
+- Tabelas com cabeçalho azul institucional.
+- Linhas alternadas das tabelas na cor #F8FAFC.
+- Contadores de funcionários e indicadores dos relatórios.
+- Filtros para consultas e relatórios.
+- Mensagens de confirmação e erro.
+
+## 7. Identificação dos status
+
+Na interface do gestor, os indicadores de status utilizam as seguintes combinações:
+
+| Status | Fundo | Texto |
+|---|---|---|
+| ATENDIDA | #DCFCE7 | #166534 |
+| NÃO_COMPARECEU | #FEE2E2 | #991B1B |
+| Outros estados | #F1F5F9 | #475569 |
+
+As mensagens de confirmação dos formulários utilizam fundo verde claro e texto verde escuro.
+
+As mensagens de erro utilizam fundo vermelho claro e texto vermelho escuro.
+
+## 8. Responsividade
+
+O sistema possui adaptações visuais para diferentes tamanhos de tela.
+
+| Interface | Largura de referência | Comportamento |
+|---|---|---|
+| Totem | Até 650px | Cartões em uma coluna e título de boas-vindas reduzido para 29px |
+| Login | Largura flexível | Cartão centralizado com largura máxima de 420px |
+| Atendente | Até 600px | Contadores e botões organizados verticalmente |
+| Painel | Até 900px | Conteúdo organizado em uma coluna |
+| Gestor | Até 900px | Menu organizado em duas colunas |
+| Gestor | Até 600px | Menu e contadores em uma coluna, com filtros verticais |
+
+As tabelas do gestor possuem rolagem horizontal interna para preservar a apresentação das informações em telas menores.
+
+As interfaces foram verificadas em uma resolução móvel simulada de 360 × 800 pixels.
+
+## 9. Acessibilidade
 
 A identidade visual considera os seguintes princípios:
 
 - Identificação textual das funcionalidades.
-- Utilização de siglas e descrições juntamente com as cores.
-- Organização visual dos elementos.
+- Utilização de cores acompanhadas de siglas e descrições.
+- Hierarquia visual das informações.
 - Adaptação a diferentes tamanhos de tela.
 - Mensagens de confirmação e erro.
-- Legibilidade das informações.
+- Destaque visual dos campos em foco no login e nos formulários do gestor.
+- Dimensionamento adaptável dos códigos das senhas.
+- Ampliação das áreas de interação de determinados controles em dispositivos móveis.
+- Comunicação visual e sonora das chamadas no painel.
 
-A conformidade com os requisitos de acessibilidade deverá ser verificada por testes de contraste, navegação por teclado e tecnologias assistivas.
+A conformidade completa com os requisitos de acessibilidade deverá ser verificada por testes específicos de contraste, navegação por teclado e tecnologias assistivas.
 
-## 9. Referência técnica
+## 10. Referências técnicas
 
-frontend/src/styles.css
+- frontend/src/styles.css
+- frontend/src/Login.css
+- frontend/src/Atendente.css
+- frontend/src/Painel.css
+- frontend/src/Gestor.css
+- frontend/index.html
 
-Este documento descreve a identidade visual presente no CSS principal do sistema, especialmente na interface do totem de emissão de senhas.
+Este documento descreve a identidade visual implementada nas cinco interfaces do nassauTickets.
