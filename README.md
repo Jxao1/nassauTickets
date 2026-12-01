@@ -523,6 +523,21 @@ As alterações são realizadas na branch dev e posteriormente integradas à mai
 
 O histórico de commits registra a evolução do projeto.
 
+## Vídeo de apresentação
+
+O vídeo apresenta o funcionamento do nassauTickets, demonstrando:
+
+- Emissão de senhas pelo totem;
+- Interface do atendente e controle de atendimento;
+- Painel de chamadas com anúncio sonoro;
+- Área do gestor, relatórios e auditoria;
+- Estrutura do código-fonte e tecnologias utilizadas;
+- Organização do repositório e documentação.
+
+**Duração:** 7 minutos e 35 segundos.
+
+[Baixar vídeo de apresentação (MP4)](./apresentacao.mp4)
+
 ## Membros
 
 | Nome | Matrícula | Papel |
