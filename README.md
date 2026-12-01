@@ -86,7 +86,7 @@ nassauTickets/
 │   ├── mockups/
 │   ├── models/
 │   │   └── uml/
-│   │   ├── requirements/
+│   ├── requirements/
 │   └── tests/
 ├── frontend/
 │   ├── src/
@@ -159,6 +159,8 @@ nassauTickets/
 - As senhas pendentes são expiradas após o encerramento do expediente.
 - Atendimentos já iniciados podem ser finalizados após o encerramento.
 - O tempo médio considera atendimentos concluídos com horários válidos.
+- O percentual de 5% de não comparecimento foi validado por meio de uma simulação controlada.
+- O sistema não descarta senhas aleatoriamente para atingir esse percentual.
 
 ## Pré-requisitos
 
@@ -173,6 +175,10 @@ Antes de executar o sistema, é necessário possuir:
 ## Instalação
 
 Os comandos devem ser executados a partir da pasta do projeto, salvo quando indicado outro diretório.
+
+### Obtenção do projeto
+
+Clone o repositório GitHub do nassauTickets e acesse o diretório criado.
 
 ### 1. Instalar as dependências do backend
 
@@ -432,6 +438,11 @@ O sistema utiliza:
 - Transações para controle de operações concorrentes.
 - Registro de operações de atendimento e administrativas.
 - Emissão de senhas sem identificação pessoal do cliente.
+- Utilização de usuário exclusivo do MySQL com privilégios reduzidos.
+- Validação das entradas recebidas pela API.
+- Tratamento padronizado de erros HTTP.
+- Restrição das origens permitidas pelo CORS.
+- Auditoria de vulnerabilidades das dependências.
 
 Esses mecanismos contribuem para a segurança e integridade do sistema, mas não substituem uma avaliação completa de segurança antes de uma implantação real.
 
@@ -441,7 +452,7 @@ Esses mecanismos contribuem para a segurança e integridade do sistema, mas não
 
 ![Totem de emissão de senhas](docs/mockups/totem.png)
 
-### Painel de chamadas
+### Painel de chamadas 
 
 ![Painel de chamadas](docs/mockups/painel.png)
 
@@ -465,7 +476,7 @@ As demais interfaces estão disponíveis na documentação dos mockups.
 
 ## Testes realizados
 
-Durante o desenvolvimento, foram realizados testes relacionados a:
+Durante o desenvolvimento e a validação final, foram realizados testes relacionados a:
 
 - Emissão e numeração das senhas.
 - Alternância entre categorias.
@@ -477,12 +488,25 @@ Durante o desenvolvimento, foram realizados testes relacionados a:
 - Expiração de senhas pendentes.
 - Finalização de atendimentos após o expediente.
 - Autenticação e controle de acesso.
+- Validação de entradas e tratamento de erros.
 - Relatórios e auditoria.
 - Responsividade em resolução móvel simulada.
-- Geração do build do frontend.
-- Inicialização de um banco de dados de teste.
+- Auditoria de vulnerabilidades das dependências.
+- Desempenho e concorrência em cenários controlados.
+- Recuperação após interrupções do backend e do MySQL.
+- Acessibilidade básica e privacidade.
+- Instalação limpa em ambiente independente.
+- Inicialização do banco de dados.
+- Geração e execução do build final.
+- Validação das quatro interfaces do sistema.
+
+A validação final foi concluída em 30/11/2026.
 
 Os dados utilizados nos testes são simulados e não representam atendimentos reais de um laboratório.
+
+Os resultados detalhados, as evidências e as limitações estão disponíveis no [Relatório de testes](docs/tests/relatorio-de-testes.md).
+
+Os testes realizados não constituem certificação de segurança, acessibilidade ou conformidade para utilização em produção.
 
 ## Branches
 
@@ -496,14 +520,15 @@ O histórico de commits registra a evolução do projeto.
 ## Membros
 
 | Nome | Matrícula | Papel |
-|---|---|---|
-| PREENCHER | PREENCHER | Scrum Master, Documentador, Desenvolvedor e Testador |
+| João Victor Oliveira de Vasconcelos | 01714549 | Scrum Master, Documentador, Desenvolvedor e Testador |
+
+O projeto foi desenvolvido individualmente, sendo o integrante responsável pelo planejamento, levantamento de requisitos, modelagem, desenvolvimento frontend e backend, banco de dados, documentação, testes e versionamento.
 
 ## Status do projeto
 
-Sistema com as principais funcionalidades implementadas, em fase de revisão, documentação e validação final.
+Sistema desenvolvido e validado em ambiente local, em fase de preparação para publicação e entrega acadêmica.
 
-Etapas concluídas:
+### Etapas concluídas
 
 - Implementação das interfaces.
 - Implementação da API REST.
@@ -515,16 +540,27 @@ Etapas concluídas:
 - Modelo Entidade-Relacionamento.
 - Diagramas UML.
 - Revisão dos requisitos.
-- Testes das principais regras de negócio.
-
-Etapas pendentes:
-
-- Finalização da documentação.
+- Validação das regras de negócio.
+- Documentação técnica.
 - Revisão técnica e de segurança.
+- Testes de desempenho e disponibilidade.
+- Testes básicos de acessibilidade e privacidade.
+- Instalação limpa em ambiente independente.
 - Validação final do sistema.
+- Geração e execução do build final.
+
+### Etapas pendentes
+
 - Integração da branch dev à main.
 - Publicação no GitHub.
+- Verificação do repositório publicado.
 - Produção do vídeo de apresentação.
+
+### Ressalvas
+
+A interpretação do percentual de 5% de não comparecimento deverá ser confirmada com o responsável pela atividade acadêmica.
+
+O sistema foi desenvolvido para fins acadêmicos. Uma implantação real exige avaliações adicionais de segurança, desempenho, acessibilidade e proteção de dados.
 
 ## Licença
 
