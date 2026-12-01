@@ -178,7 +178,13 @@ Os comandos devem ser executados a partir da pasta do projeto, salvo quando indi
 
 ### Obtenção do projeto
 
-Clone o repositório GitHub do nassauTickets e acesse o diretório criado.
+Clone o repositório GitHub do nassauTickets:
+
+```bash
+git clone https://github.com/Jxao1/nassauTickets.git
+cd nassauTickets
+```
+
 
 ### 1. Instalar as dependências do backend
 
@@ -526,7 +532,7 @@ O projeto foi desenvolvido individualmente, sendo o integrante responsável pelo
 
 ## Status do projeto
 
-Sistema desenvolvido e validado em ambiente local, em fase de preparação para publicação e entrega acadêmica.
+Sistema desenvolvido, validado em ambiente local e disponibilizado no GitHub, em fase de preparação para entrega acadêmica.
 
 ### Etapas concluídas
 
@@ -548,13 +554,15 @@ Sistema desenvolvido e validado em ambiente local, em fase de preparação para 
 - Instalação limpa em ambiente independente.
 - Validação final do sistema.
 - Geração e execução do build final.
+- Integração da branch dev à main.
+- Envio do repositório ao GitHub.
+- Verificação dos arquivos e da documentação no GitHub.
 
 ### Etapas pendentes
 
-- Integração da branch dev à main.
-- Publicação no GitHub.
-- Verificação do repositório publicado.
+- Disponibilização pública do repositório.
 - Produção do vídeo de apresentação.
+- Entrega acadêmica.
 
 ### Ressalvas
 
