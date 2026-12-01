@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import db from '../database.js';
 
+// Autentica o usuário
 export async function autenticar(req, res, next) {
     const authorization = req.headers.authorization;
 
@@ -18,6 +19,18 @@ export async function autenticar(req, res, next) {
         dados = jwt.verify(token, process.env.JWT_SECRET, {
             algorithms: ['HS256']
         });
+
+        // Valida o identificador do usuário
+        if (
+            !Number.isSafeInteger(dados?.id) ||
+            dados.id <= 0 ||
+            dados.id > 2147483647
+        ) {
+            return res.status(401).json({
+                error: 'Token inválido.'
+            });
+        }
+
     } catch (erro) {
         return res.status(401).json({
             error: 'Token inválido ou expirado.'
@@ -38,16 +51,13 @@ export async function autenticar(req, res, next) {
 
         req.usuario = usuarios[0];
 
-        next();
+        return next();
 
     } catch (erro) {
-        console.error('Erro na autenticação:', erro);
-
-        return res.status(500).json({
-            error: 'Erro interno do servidor.'
-        });
+        return next(erro);
     }
 }
+
 // Verifica se o usuário possui perfil de gestor
 export function autorizarGestor(req, res, next) {
     if (req.usuario?.perfil !== 'GESTOR') {
@@ -56,5 +66,5 @@ export function autorizarGestor(req, res, next) {
         });
     }
 
-    next();
+    return next();
 }

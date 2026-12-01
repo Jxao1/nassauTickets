@@ -421,3 +421,77 @@
 .gestor-detalhamento {
     margin-top: 30px;
 }
+/* Ajustes para dispositivos móveis */
+@media (max-width: 600px) {
+    .gestor-content {
+        padding: 24px 16px;
+        min-width: 0;
+    }
+
+    .gestor-secao {
+        padding: 16px;
+        min-width: 0;
+    }
+
+    .gestor-usuario {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .gestor-content > h2,
+    .gestor-form h2,
+    .gestor-funcionarios h2,
+    .gestor-relatorio h2 {
+        font-size: 23px;
+    }
+
+    .gestor-form {
+        width: 100%;
+    }
+
+    .gestor-form input {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .gestor-filtros {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .gestor-filtros input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .gestor-filtros button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .gestor-tabela-container {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .gestor-tabela th,
+    .gestor-tabela td {
+        padding: 12px;
+        white-space: nowrap;
+    }
+
+    .gestor-acoes button {
+        min-height: 44px;
+    }
+
+    .gestor-contador {
+        padding: 16px;
+    }
+
+    .gestor-contador strong {
+        font-size: 28px;
+    }
+}

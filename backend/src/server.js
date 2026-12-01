@@ -10,9 +10,95 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// Remove a identificação do Express nos cabeçalhos
+app.disable('x-powered-by');
 
+// Origens autorizadas a acessar a API
+const origensPermitidas = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:4173'
+];
+
+// Configuração de acesso à API
+app.use(cors({
+    origin: origensPermitidas,
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+// Limita o tamanho das requisições JSON
+app.use(express.json({
+    limit: '20kb'
+}));
+// Encaminha erros assíncronos ao middleware global
+function rotaAsync(funcao) {
+    return (req, res, next) => {
+        return Promise.resolve()
+            .then(() => funcao(req, res, next))
+            .catch(next);
+    };
+}
+// Desfaz uma transação com tratamento de falhas
+async function rollbackSeguro(connection) {
+    if (!connection) {
+        return;
+    }
+
+    try {
+        await connection.rollback();
+
+    } catch (erro) {
+        console.error('Erro ao desfazer transação:', erro.code);
+
+        // Descarta a conexão comprometida
+        connection.destroy();
+
+        throw erro;
+    }
+}
+// Valida identificadores inteiros positivos
+function idValido(valor) {
+    if (
+        typeof valor !== 'number' &&
+        typeof valor !== 'string'
+    ) {
+        return false;
+    }
+
+    if (!/^[1-9]\d*$/.test(String(valor))) {
+        return false;
+    }
+
+    const id = Number(valor);
+
+    return Number.isSafeInteger(id) &&
+        id > 0 &&
+        id <= 2147483647;
+}
+// Valida datas no formato AAAA-MM-DD
+function dataValida(valor) {
+    if (
+        typeof valor !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(valor)
+    ) {
+        return false;
+    }
+
+    const ano = Number(valor.slice(0, 4));
+
+    if (ano < 1000 || ano > 9999) {
+        return false;
+    }
+
+    const data = new Date(`${valor}T00:00:00.000Z`);
+
+    if (Number.isNaN(data.getTime())) {
+        return false;
+    }
+
+    return data.toISOString().slice(0, 10) === valor;
+}
 // Retorna a data atual no horário de Recife
 function getToday() {
     return new Intl.DateTimeFormat('en-CA', {
@@ -112,11 +198,17 @@ async function encerrarFila() {
         await connection.commit();
 
     } catch (error) {
-        if (connection) {
-            await connection.rollback();
-        }
-
         console.error('Erro ao encerrar fila:', error);
+
+        if (connection) {
+            try {
+                await rollbackSeguro(connection);
+
+            } catch (erroRollback) {
+                // A conexão foi descartada pelo rollbackSeguro
+                connection = null;
+            }
+        }
 
     } finally {
         if (connection) {
@@ -125,12 +217,28 @@ async function encerrarFila() {
     }
 }
 // Autenticação dos usuários
-app.post('/api/login', async (req, res) => {
-    const { usuario, senha } = req.body;
+app.post('/api/login', rotaAsync(async (req, res) => {
+    const { usuario, senha } = req.body || {};
 
-    if (!usuario || !senha) {
+    // Valida as credenciais recebidas
+    if (
+        typeof usuario !== 'string' ||
+        typeof senha !== 'string' ||
+        !usuario.trim() ||
+        !senha.trim()
+    ) {
         return res.status(400).json({
             error: 'Informe o usuário e a senha.'
+        });
+    }
+
+    // Verifica os limites das credenciais
+    if (
+        usuario.length > 50 ||
+        Buffer.byteLength(senha, 'utf8') > 72
+    ) {
+        return res.status(400).json({
+            error: 'Usuário ou senha inválidos.'
         });
     }
 
@@ -166,6 +274,7 @@ app.post('/api/login', async (req, res) => {
             },
             process.env.JWT_SECRET,
             {
+                algorithm: 'HS256',
                 expiresIn: process.env.JWT_EXPIRES_IN || '8h'
             }
         );
@@ -188,17 +297,19 @@ app.post('/api/login', async (req, res) => {
             error: 'Erro interno do servidor.'
         });
     }
-});
+}));
 // Cadastro de funcionários pelo gestor
-app.post('/api/usuarios', autenticar, autorizarGestor, async (req, res) => {
-    const { nome, usuario, senha } = req.body;
+app.post('/api/usuarios', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
+    const { nome, usuario, senha } = req.body || {};
 
+    // Valida os campos obrigatórios
     if (
         typeof nome !== 'string' ||
         typeof usuario !== 'string' ||
         typeof senha !== 'string' ||
         !nome.trim() ||
-        !usuario.trim()
+        !usuario.trim() ||
+        !senha.trim()
     ) {
         return res.status(400).json({
             error: 'Preencha todos os campos.'
@@ -256,7 +367,19 @@ app.post('/api/usuarios', autenticar, autorizarGestor, async (req, res) => {
 
     } catch (erro) {
         if (connection) {
-            await connection.rollback();
+            try {
+                await rollbackSeguro(connection);
+
+            } catch (erroRollback) {
+                // Impede a reutilização da conexão descartada
+                connection = null;
+
+                // Registra o erro original
+                console.error('Erro ao cadastrar usuário:', erro.code || erro.name);
+
+                // Encaminha a falha ao middleware global
+                throw erroRollback;
+            }
         }
 
         if (erro.code === 'ER_DUP_ENTRY') {
@@ -276,8 +399,8 @@ app.post('/api/usuarios', autenticar, autorizarGestor, async (req, res) => {
             connection.release();
         }
     }
-});
-app.get('/api/usuarios', autenticar, autorizarGestor, async (req, res) => {
+}));
+app.get('/api/usuarios', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
     try {
         const [usuarios] = await db.execute(`
             SELECT
@@ -300,17 +423,18 @@ app.get('/api/usuarios', autenticar, autorizarGestor, async (req, res) => {
             error: 'Erro ao listar funcionários.'
         });
     }
-});
+}));
 // Edição de funcionários pelo gestor
-app.patch('/api/usuarios/:id', autenticar, autorizarGestor, async (req, res) => {
-    const id = Number(req.params.id);
-    const { nome, usuario } = req.body;
-
-    if (!Number.isInteger(id) || id <= 0) {
+app.patch('/api/usuarios/:id', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
+    // Valida o identificador do funcionário
+    if (!idValido(req.params.id)) {
         return res.status(400).json({
             error: 'ID inválido.'
         });
     }
+
+    const id = Number(req.params.id);
+    const { nome, usuario } = req.body || {};
 
     if (
         typeof nome !== 'string' ||
@@ -346,7 +470,13 @@ app.patch('/api/usuarios/:id', autenticar, autorizarGestor, async (req, res) => 
         );
 
         if (funcionarios.length === 0) {
-            await connection.rollback();
+            try {
+                await rollbackSeguro(connection);
+
+            } catch (erroRollback) {
+                connection = null;
+                throw erroRollback;
+            }
 
             return res.status(404).json({
                 error: 'Atendente não encontrado.'
@@ -390,9 +520,23 @@ app.patch('/api/usuarios/:id', autenticar, autorizarGestor, async (req, res) => 
         });
 
     } catch (erro) {
-        if (connection) {
-            await connection.rollback();
+    if (connection) {
+        try {
+            await rollbackSeguro(connection);
+
+        } catch (erroRollback) {
+            // Impede a reutilização da conexão descartada
+            connection = null;
+
+            // Registra o erro original
+            console.error('Erro ao editar funcionário:', erro.code || erro.name);
+
+            // Encaminha a falha ao middleware global
+            throw erroRollback;
         }
+    } else {
+        throw erro;
+    }
 
         if (erro.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
@@ -411,23 +555,25 @@ app.patch('/api/usuarios/:id', autenticar, autorizarGestor, async (req, res) => 
             connection.release();
         }
     }
-});
+}));
 // Ativação e desativação de funcionários pelo gestor
-app.patch('/api/usuarios/:id/ativo', autenticar, autorizarGestor, async (req, res) => {
-    const id = Number(req.params.id);
-    const { ativo } = req.body;
-
-    if (!Number.isInteger(id) || id <= 0) {
+app.patch('/api/usuarios/:id/ativo', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
+    // Valida o identificador do funcionário
+    if (!idValido(req.params.id)) {
         return res.status(400).json({
             error: 'ID inválido.'
         });
     }
 
-    if (typeof ativo !== 'boolean') {
-        return res.status(400).json({
-            error: 'Status inválido.'
-        });
-    }
+    const id = Number(req.params.id);
+    const { ativo } = req.body || {};
+
+// Valida o status do funcionário
+if (typeof ativo !== 'boolean') {
+    return res.status(400).json({
+        error: 'Status inválido.'
+    });
+}
 
     let connection;
 
@@ -475,13 +621,13 @@ app.patch('/api/usuarios/:id/ativo', autenticar, autorizarGestor, async (req, re
             ativo ? 'ATIVAR_FUNCIONARIO' : 'DESATIVAR_FUNCIONARIO',
             null,
             null,
-            {
+            JSON.stringify({
                 funcionario_id: id,
                 nome: funcionario.nome,
                 usuario: funcionario.usuario,
                 antes: Boolean(funcionario.ativo),
                 depois: ativo
-            }
+            })
         );
 
         await connection.commit();
@@ -508,15 +654,13 @@ app.patch('/api/usuarios/:id/ativo', autenticar, autorizarGestor, async (req, re
             connection.release();
         }
     }
-});
-// Consulta dos registros de auditoria pelo gestor
-app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) => {
-    const data = req.query.data || getToday();
+}));
+// Consulta dos registros de auditoria pelo gestornode --check backend/src/server.js
+app.get('/api/relatorios/diario', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
+    const data = req.query.data ?? getToday();
 
-    if (
-        typeof data !== 'string' ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(data)
-    ) {
+    // Valida a data informada
+    if (!dataValida(data)) {
         return res.status(400).json({
             error: 'Data inválida.'
         });
@@ -534,14 +678,17 @@ app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) 
                 t.finished_at,
                 g.nome AS guiche,
                 CASE
-                    WHEN t.status = 'ATENDIDA'
-                    THEN TIMESTAMPDIFF(
-                        SECOND,
-                        t.started_at,
-                        t.finished_at
-                    )
-                    ELSE NULL
-                END AS tempo_atendimento
+    WHEN t.status = 'ATENDIDA'
+        AND t.started_at IS NOT NULL
+        AND t.finished_at IS NOT NULL
+        AND t.finished_at >= t.started_at
+    THEN TIMESTAMPDIFF(
+        SECOND,
+        t.started_at,
+        t.finished_at
+    )
+    ELSE NULL
+END AS tempo_atendimento
              FROM tickets t
              LEFT JOIN guiches g ON g.id = t.guiche_id
              WHERE t.ticket_date = ?
@@ -563,26 +710,40 @@ app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) 
             0
         );
 
+        const porTipo = {};
+
+        for (const tipo of ['SP', 'SE', 'SG']) {
+            const temposTipo = temposValidos.filter(
+                senha => senha.type === tipo
+            );
+
+            const tempoMedioTipo = temposTipo.length > 0
+                ? Math.round(
+                    temposTipo.reduce(
+                        (total, senha) =>
+                            total + Number(senha.tempo_atendimento),
+                        0
+                    ) / temposTipo.length
+                )
+                : null;
+
+            porTipo[tipo] = {
+                emitidas: senhas.filter(
+                    senha => senha.type === tipo
+                ).length,
+
+                atendidas: atendidas.filter(
+                    senha => senha.type === tipo
+                ).length,
+
+                tempoMedioAtendimento: tempoMedioTipo
+            };
+        }
+
         const resumo = {
             totalEmitidas: senhas.length,
             totalAtendidas: atendidas.length,
-
-            porTipo: {
-                SP: {
-                    emitidas: senhas.filter(s => s.type === 'SP').length,
-                    atendidas: atendidas.filter(s => s.type === 'SP').length
-                },
-
-                SE: {
-                    emitidas: senhas.filter(s => s.type === 'SE').length,
-                    atendidas: atendidas.filter(s => s.type === 'SE').length
-                },
-
-                SG: {
-                    emitidas: senhas.filter(s => s.type === 'SG').length,
-                    atendidas: atendidas.filter(s => s.type === 'SG').length
-                }
-            },
+            porTipo,
 
             tempoMedioAtendimento: temposValidos.length > 0
                 ? Math.round(tempoTotal / temposValidos.length)
@@ -602,14 +763,17 @@ app.get('/api/relatorios/diario', autenticar, autorizarGestor, async (req, res) 
             error: 'Erro ao consultar relatório diário.'
         });
     }
-});
+}));
 // Relatório mensal de atendimentos
-app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) => {
-    const mes = req.query.mes || getToday().slice(0, 7);
+app.get('/api/relatorios/mensal', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
+    const mes = req.query.mes ?? getToday().slice(0, 7);
 
+    // Valida o mês informado
     if (
         typeof mes !== 'string' ||
-        !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) ||
+        !dataValida(`${mes}-01`) ||
+        mes === '9999-12'
     ) {
         return res.status(400).json({
             error: 'Mês inválido.'
@@ -628,16 +792,17 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
                 t.finished_at,
                 g.nome AS guiche,
                 CASE
-                    WHEN t.status = 'ATENDIDA'
-                    AND t.started_at IS NOT NULL
-                    AND t.finished_at IS NOT NULL
-                    THEN TIMESTAMPDIFF(
-                        SECOND,
-                        t.started_at,
-                        t.finished_at
-                    )
-                    ELSE NULL
-                END AS tempo_atendimento
+    WHEN t.status = 'ATENDIDA'
+        AND t.started_at IS NOT NULL
+        AND t.finished_at IS NOT NULL
+        AND t.finished_at >= t.started_at
+    THEN TIMESTAMPDIFF(
+        SECOND,
+        t.started_at,
+        t.finished_at
+    )
+    ELSE NULL
+END AS tempo_atendimento
             FROM tickets t
             LEFT JOIN guiches g ON t.guiche_id = g.id
             WHERE t.ticket_date >= ?
@@ -668,6 +833,20 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
         const porTipo = {};
 
         for (const tipo of ['SP', 'SE', 'SG']) {
+            const temposTipo = tempos.filter(
+                senha => senha.type === tipo
+            );
+
+            const tempoMedioTipo = temposTipo.length > 0
+                ? Math.round(
+                    temposTipo.reduce(
+                        (total, senha) =>
+                            total + Number(senha.tempo_atendimento),
+                        0
+                    ) / temposTipo.length
+                )
+                : null;
+
             porTipo[tipo] = {
                 emitidas: senhas.filter(
                     senha => senha.type === tipo
@@ -675,7 +854,9 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
 
                 atendidas: atendidas.filter(
                     senha => senha.type === tipo
-                ).length
+                ).length,
+
+                tempoMedioAtendimento: tempoMedioTipo
             };
         }
 
@@ -699,8 +880,8 @@ app.get('/api/relatorios/mensal', autenticar, autorizarGestor, async (req, res) 
             error: 'Erro ao consultar relatório mensal.'
         });
     }
-});
-app.get('/api/auditoria', autenticar, autorizarGestor, async (req, res) => {
+}));
+app.get('/api/auditoria', autenticar, autorizarGestor, rotaAsync(async (req, res) => {
     try {
         const [registros] = await db.execute(`
             SELECT
@@ -731,7 +912,7 @@ app.get('/api/auditoria', autenticar, autorizarGestor, async (req, res) => {
             error: 'Erro ao consultar registros de auditoria.'
         });
     }
-});
+}));
 // Retorna os dados do usuário autenticado
 app.get('/api/me', autenticar, (req, res) => {
     res.json({
@@ -747,13 +928,13 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Emissão de senhas
-app.post('/api/tickets', async (req, res) => {
+app.post('/api/tickets', rotaAsync(async (req, res) => {
     if (!expedienteAberto()) {
         return res.status(403).json({
             error: 'Expediente encerrado. Atendimento das 07h às 17h.'
         });
     }
-    const { type } = req.body;
+    const { type } = req.body || {};
     const validTypes = ['SP', 'SE', 'SG'];
 
     if (!validTypes.includes(type)) {
@@ -789,6 +970,16 @@ app.post('/api/tickets', async (req, res) => {
         );
 
         const sequence = rows[0].last_sequence;
+
+        // Verifica o limite diário da categoria
+        if (sequence > 999) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                error: 'Limite diário de senhas desta categoria atingido.'
+            });
+        }
+
         const number = String(sequence).padStart(3, '0');
         const formattedDate = date.slice(2).replaceAll('-', '');
 
@@ -834,10 +1025,10 @@ app.post('/api/tickets', async (req, res) => {
             connection.release();
         }
     }
-});
+}));
 
 // Consulta as senhas emitidas
-app.get('/api/tickets', autenticar, async (_req, res) => {
+app.get('/api/tickets', autenticar, rotaAsync(async (req, res) => {
     try {
         const [tickets] = await db.execute(
             `SELECT id, code, type, status,
@@ -855,7 +1046,7 @@ app.get('/api/tickets', autenticar, async (_req, res) => {
             error: 'Não foi possível consultar as senhas'
         });
     }
-});
+}));
 async function chamarProximaSenha(req, res) {
     if (!expedienteAberto()) {
         return res.status(403).json({
@@ -863,21 +1054,24 @@ async function chamarProximaSenha(req, res) {
         });
     }
 
+    // Valida o identificador do guichê
+    const { guicheId: guicheRecebido } = req.body || {};
+
+    if (!idValido(guicheRecebido)) {
+        return res.status(400).json({
+            error: 'Guichê inválido.'
+        });
+    }
+
+    const guicheId = Number(guicheRecebido);
+
     let connection;
 
     try {
         connection = await db.getConnection();
         await connection.beginTransaction();
+
         // Verifica a disponibilidade do guichê
-        const guicheId = Number(req.body.guicheId ?? 1);
-
-        if (!Number.isInteger(guicheId) || guicheId <= 0) {
-            await connection.rollback();
-
-            return res.status(400).json({
-                error: 'Guichê inválido'
-            });
-        }
 
         const [guiches] = await connection.execute(
             `SELECT * FROM guiches
@@ -965,7 +1159,7 @@ async function chamarProximaSenha(req, res) {
         await connection.execute(
             `UPDATE tickets
      SET status = 'CHAMADA',
-         called_at = NOW(),
+         called_at = NOW(3),
          guiche_id = ?
      WHERE id = ?`,
             [guicheId, ticket.id]
@@ -1031,7 +1225,7 @@ async function chamarProximaSenha(req, res) {
     }
 }
 // Rota de chamada com proteção contra deadlocks
-app.post('/api/tickets/next', autenticar, async (req, res) => {
+app.post('/api/tickets/next', autenticar, rotaAsync(async (req, res) => {
     const maxTentativas = 3;
 
     for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
@@ -1061,10 +1255,45 @@ app.post('/api/tickets/next', autenticar, async (req, res) => {
             });
         }
     }
-});
-app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
-    const { id } = req.params;
-    const { status } = req.body;
+}));
+app.patch('/api/tickets/:id/status', autenticar, rotaAsync(async (req, res) => {
+
+    // Valida o identificador da senha
+    if (!idValido(req.params.id)) {
+        return res.status(400).json({
+            error: 'ID da senha inválido.'
+        });
+    }
+
+    const id = Number(req.params.id);
+
+    const {
+        status,
+        guicheId: guicheRecebido
+    } = req.body || {};
+
+    // Valida o identificador do guichê
+    if (!idValido(guicheRecebido)) {
+        return res.status(400).json({
+            error: 'Guichê inválido.'
+        });
+    }
+
+    const guicheId = Number(guicheRecebido);
+
+    // Valida os status aceitos pela rota
+    const statusValidos = [
+        'CHAMADA_NOVAMENTE',
+        'EM_ATENDIMENTO',
+        'ATENDIDA',
+        'NÃO_COMPARECEU'
+    ];
+
+    if (!statusValidos.includes(status)) {
+        return res.status(400).json({
+            error: 'Status inválido.'
+        });
+    }
     if (
         !expedienteAberto() &&
         (
@@ -1096,20 +1325,6 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
     try {
         connection = await db.getConnection();
         await connection.beginTransaction();
-        // Bloqueia o guichê antes de atualizar a senha
-        await connection.execute(
-            'SELECT id FROM guiches WHERE id = ? FOR UPDATE',
-            [1]
-        );
-        const guicheId = Number(req.body.guicheId ?? 1);
-
-        if (!Number.isInteger(guicheId) || guicheId <= 0) {
-            await connection.rollback();
-
-            return res.status(400).json({
-                error: 'Guichê inválido'
-            });
-        }
 
         const [guiches] = await connection.execute(
             `SELECT * FROM guiches
@@ -1164,7 +1379,7 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
         // Registra o horário da segunda chamada
         if (status === 'CHAMADA_NOVAMENTE') {
             await connection.execute(
-                'UPDATE tickets SET called_at = NOW() WHERE id = ?',
+                'UPDATE tickets SET called_at = NOW(3) WHERE id = ?',
                 [id]
             );
 
@@ -1203,7 +1418,7 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
         // Registra o horário de finalização
         if (status === 'ATENDIDA') {
             await connection.execute(
-                'UPDATE tickets SET finished_at = NOW() WHERE id = ?',
+                'UPDATE tickets SET finished_at = NOW(3) WHERE id = ?',
                 [id]
             );
 
@@ -1261,10 +1476,17 @@ app.patch('/api/tickets/:id/status', autenticar, async (req, res) => {
             connection.release();
         }
     }
-});
+}));
 // Consulta a senha atual do guichê
-app.get('/api/guiches/:id/atual', autenticar, async (req, res) => {
-    const { id } = req.params;
+app.get('/api/guiches/:id/atual', autenticar, rotaAsync(async (req, res) => {
+    // Valida o identificador do guichê
+    if (!idValido(req.params.id)) {
+        return res.status(400).json({
+            error: 'Guichê inválido.'
+        });
+    }
+
+    const id = Number(req.params.id);
 
     try {
         const [rows] = await db.execute(
@@ -1312,9 +1534,9 @@ app.get('/api/guiches/:id/atual', autenticar, async (req, res) => {
             error: 'Não foi possível consultar o guichê'
         });
     }
-});
+}));
 // Consulta as últimas senhas chamadas
-app.get('/api/painel', async (req, res) => {
+app.get('/api/painel', rotaAsync(async (req, res) => {
     try {
         const date = getToday();
 
@@ -1346,6 +1568,47 @@ app.get('/api/painel', async (req, res) => {
             error: 'Não foi possível consultar o painel'
         });
     }
+}));
+// Tratamento de rotas inexistentes
+app.use((req, res) => {
+    return res.status(404).json({
+        error: 'Rota não encontrada.'
+    });
+});
+
+// Tratamento global de erros
+app.use((erro, req, res, next) => {
+    if (res.headersSent) {
+        return next(erro);
+    }
+
+    // JSON malformado
+    if (erro.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            error: 'JSON inválido.'
+        });
+    }
+
+    // Requisição acima do limite permitido
+    if (erro.type === 'entity.too.large') {
+        return res.status(413).json({
+            error: 'Requisição muito grande.'
+        });
+    }
+
+    // Outros erros de requisição
+    if (erro.status >= 400 && erro.status < 500) {
+        return res.status(erro.status).json({
+            error: 'Requisição inválida.'
+        });
+    }
+
+    // Registra informações básicas no servidor
+    console.error('Erro interno da API:', erro.name);
+
+    return res.status(500).json({
+        error: 'Erro interno do servidor.'
+    });
 });
 // Inicia o servidor
 const port = process.env.PORT || 3001;
